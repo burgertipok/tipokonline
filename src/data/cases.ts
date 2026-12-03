@@ -80,13 +80,13 @@ export const CASES: CaseDefinition[] = [
     subtitle: 'Помидоры, мороженое и ножки холодильника',
     theme: 'Магазин и еда',
     price: 100,
-    coverImage: '/assets/aistudio/photo_33_2026-12-03_19-50-54_92c56e1a.jpg',
+    coverImage: 'assets/aistudio/photo_33_2026-12-03_19-50-54_92c56e1a.jpg',
     accentHex: '#f97316',
     items: [
       {
         id: 'dns-tomato',
         title: 'Помидор с лицом (149 ₽)',
-        image: '/assets/aistudio/photo_13_2026-12-03_19-50-54_fd2cfeb8.jpg',
+        image: 'assets/aistudio/photo_13_2026-12-03_19-50-54_fd2cfeb8.jpg',
         rarity: 'обычный',
         price: 45,
         chance: 40,
@@ -94,7 +94,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'dns-leg',
         title: 'Ножка холодильника DNS',
-        image: '/assets/aistudio/photo_38_2026-12-03_19-50-54_194b6d53.jpg',
+        image: 'assets/aistudio/photo_38_2026-12-03_19-50-54_194b6d53.jpg',
         rarity: 'необычный',
         price: 85,
         chance: 25,
@@ -102,7 +102,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'dns-watermelon',
         title: 'Арбуз на пляже',
-        image: '/assets/aistudio/photo_12_2026-12-03_19-50-54_1e1a2c64.jpg',
+        image: 'assets/aistudio/photo_12_2026-12-03_19-50-54_1e1a2c64.jpg',
         rarity: 'крутой',
         price: 145,
         chance: 15,
@@ -110,7 +110,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'dns-choco-ice',
         title: 'Шоколадное эскимо',
-        image: '/assets/aistudio/photo_22_2026-12-03_19-50-54_14fec2f8.jpg',
+        image: 'assets/aistudio/photo_22_2026-12-03_19-50-54_14fec2f8.jpg',
         rarity: 'лтн',
         price: 240,
         chance: 10,
@@ -118,7 +118,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'dns-white-ice',
         title: 'Пломбир в белой глазури',
-        image: '/assets/aistudio/photo_23_2026-12-03_19-50-54_02d484bd.jpg',
+        image: 'assets/aistudio/photo_23_2026-12-03_19-50-54_02d484bd.jpg',
         rarity: 'хайлайт из яиц',
         price: 410,
         chance: 7,
@@ -126,7 +126,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'dns-lopsnushap',
         title: 'Витрина lopsnushap DNS',
-        image: '/assets/aistudio/photo_33_2026-12-03_19-50-54_92c56e1a.jpg',
+        image: 'assets/aistudio/photo_33_2026-12-03_19-50-54_92c56e1a.jpg',
         rarity: 'TRUE TIP',
         price: 950,
         chance: 3,
@@ -139,13 +139,13 @@ export const CASES: CaseDefinition[] = [
     subtitle: 'Дикая фауна, качки и гавайский вайб',
     theme: 'Природа и лето',
     price: 250,
-    coverImage: '/assets/aistudio/photo_27_2026-12-03_19-50-54_5a6060fc.jpg',
+    coverImage: 'assets/aistudio/photo_27_2026-12-03_19-50-54_5a6060fc.jpg',
     accentHex: '#22c55e',
     items: [
       {
         id: 'zoo-hedgehog',
         title: 'Колючий ёж-братан',
-        image: '/assets/aistudio/photo_28_2026-12-03_19-50-54_f3aad84f.jpg',
+        image: 'assets/aistudio/photo_28_2026-12-03_19-50-54_f3aad84f.jpg',
         rarity: 'обычный',
         price: 110,
         chance: 40,
@@ -153,7 +153,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'zoo-cat',
         title: 'Рыжий кот в прыжке',
-        image: '/assets/aistudio/photo_27_2026-12-03_19-50-54_5a6060fc.jpg',
+        image: 'assets/aistudio/photo_27_2026-12-03_19-50-54_5a6060fc.jpg',
         rarity: 'необычный',
         price: 210,
         chance: 25,
@@ -161,7 +161,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'zoo-beach-bro',
         title: 'Пляжный атлет',
-        image: '/assets/aistudio/photo_11_2026-12-03_19-50-54_2cf275cd.jpg',
+        image: 'assets/aistudio/photo_11_2026-12-03_19-50-54_2cf275cd.jpg',
         rarity: 'крутой',
         price: 360,
         chance: 15,
@@ -169,7 +169,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'zoo-hawaii',
         title: 'Гавайский чилл',
-        image: '/assets/aistudio/photo_3_2026-12-03_19-50-54_289d165d.jpg',
+        image: 'assets/aistudio/photo_3_2026-12-03_19-50-54_289d165d.jpg',
         rarity: 'лтн',
         price: 590,
         chance: 10,
@@ -177,7 +177,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'zoo-watermelon-gym',
         title: 'Качок с арбузом',
-        image: '/assets/aistudio/photo_25_2026-12-03_19-50-54_e15d9fd4.jpg',
+        image: 'assets/aistudio/photo_25_2026-12-03_19-50-54_e15d9fd4.jpg',
         rarity: 'хайлайт из яиц',
         price: 980,
         chance: 7,
@@ -185,7 +185,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'zoo-censored',
         title: 'Секретный агент',
-        image: '/assets/aistudio/photo_15_2026-12-03_19-50-54_a8e8bcfb.jpg',
+        image: 'assets/aistudio/photo_15_2026-12-03_19-50-54_a8e8bcfb.jpg',
         rarity: 'TRUE TIP',
         price: 2200,
         chance: 3,
@@ -198,13 +198,13 @@ export const CASES: CaseDefinition[] = [
     subtitle: 'Казахстан, Кыргызстан, Париж и великая Монголия',
     theme: 'География и флаги',
     price: 500,
-    coverImage: '/assets/aistudio/photo_17_2026-12-03_19-50-54_0a226d20.jpg',
+    coverImage: 'assets/aistudio/photo_17_2026-12-03_19-50-54_0a226d20.jpg',
     accentHex: '#3b82f6',
     items: [
       {
         id: 'country-kyrgys',
         title: 'КЫРГЫС (Триколор)',
-        image: '/assets/aistudio/photo_16_2026-12-03_19-50-54_eb4b3c4a.jpg',
+        image: 'assets/aistudio/photo_16_2026-12-03_19-50-54_eb4b3c4a.jpg',
         rarity: 'обычный',
         price: 225,
         chance: 40,
@@ -212,7 +212,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'country-mountains',
         title: 'Горы Кыргызстана: Лама и Орёл',
-        image: '/assets/aistudio/photo_2_2026-12-03_19-50-54_198e0766.jpg',
+        image: 'assets/aistudio/photo_2_2026-12-03_19-50-54_198e0766.jpg',
         rarity: 'необычный',
         price: 430,
         chance: 25,
@@ -220,7 +220,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'country-paris',
         title: 'Парижский Авто-Лицо',
-        image: '/assets/aistudio/photo_2026-12-03_19-49-59_f82618f6.jpg',
+        image: 'assets/aistudio/photo_2026-12-03_19-49-59_f82618f6.jpg',
         rarity: 'крутой',
         price: 740,
         chance: 15,
@@ -228,7 +228,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'country-astana-box',
         title: 'Боец в Астане',
-        image: '/assets/aistudio/photo_31_2026-12-03_19-50-54_aea62338.jpg',
+        image: 'assets/aistudio/photo_31_2026-12-03_19-50-54_aea62338.jpg',
         rarity: 'лтн',
         price: 1180,
         chance: 10,
@@ -236,7 +236,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'country-kz-champ',
         title: 'Чемпион Казахстана 5★',
-        image: '/assets/aistudio/photo_32_2026-12-03_19-50-54_72d9e3bb.jpg',
+        image: 'assets/aistudio/photo_32_2026-12-03_19-50-54_72d9e3bb.jpg',
         rarity: 'хайлайт из яиц',
         price: 1950,
         chance: 7,
@@ -244,7 +244,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'country-mamba',
         title: 'МАМБА: Воин Монголии',
-        image: '/assets/aistudio/photo_17_2026-12-03_19-50-54_0a226d20.jpg',
+        image: 'assets/aistudio/photo_17_2026-12-03_19-50-54_0a226d20.jpg',
         rarity: 'TRUE TIP',
         price: 4500,
         chance: 3,
@@ -257,13 +257,13 @@ export const CASES: CaseDefinition[] = [
     subtitle: 'Алмазная броня, Астана Крафт и коллаба с MrBeast',
     theme: 'Игры и превью',
     price: 1000,
-    coverImage: '/assets/aistudio/photo_2026-12-03_19-49-24_5f7390af.jpg',
+    coverImage: 'assets/aistudio/photo_2026-12-03_19-49-24_5f7390af.jpg',
     accentHex: '#06b6d4',
     items: [
       {
         id: 'mc-miners',
         title: 'Шахтёры в алмазных шлемах',
-        image: '/assets/aistudio/photo_37_2026-12-03_19-50-54_395896cf.jpg',
+        image: 'assets/aistudio/photo_37_2026-12-03_19-50-54_395896cf.jpg',
         rarity: 'обычный',
         price: 450,
         chance: 40,
@@ -271,7 +271,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'mc-teddy',
         title: 'Плюшевый дружок Стива',
-        image: '/assets/aistudio/photo_24_2026-12-03_19-50-54_df91df60.jpg',
+        image: 'assets/aistudio/photo_24_2026-12-03_19-50-54_df91df60.jpg',
         rarity: 'необычный',
         price: 860,
         chance: 25,
@@ -279,7 +279,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'mc-dns-market',
         title: 'Алмазный рынок DNS',
-        image: '/assets/aistudio/photo_36_2026-12-03_19-50-54_482ffcb8.jpg',
+        image: 'assets/aistudio/photo_36_2026-12-03_19-50-54_482ffcb8.jpg',
         rarity: 'крутой',
         price: 1480,
         chance: 15,
@@ -287,7 +287,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'mc-kz',
         title: 'Казахстан Крафт (Астана)',
-        image: '/assets/aistudio/photo_18_2026-12-03_19-50-54_3508170b.jpg',
+        image: 'assets/aistudio/photo_18_2026-12-03_19-50-54_3508170b.jpg',
         rarity: 'лтн',
         price: 2380,
         chance: 10,
@@ -295,7 +295,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'mc-brand-ice',
         title: 'Мороженое своего бренда',
-        image: '/assets/aistudio/photo_9_2026-12-03_19-50-54_a89add2a.jpg',
+        image: 'assets/aistudio/photo_9_2026-12-03_19-50-54_a89add2a.jpg',
         rarity: 'хайлайт из яиц',
         price: 3900,
         chance: 7,
@@ -303,7 +303,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'mc-mrbeast',
         title: 'Коллаба с MrBeast',
-        image: '/assets/aistudio/photo_2026-12-03_19-49-24_5f7390af.jpg',
+        image: 'assets/aistudio/photo_2026-12-03_19-49-24_5f7390af.jpg',
         rarity: 'TRUE TIP',
         price: 9200,
         chance: 3,
@@ -316,13 +316,13 @@ export const CASES: CaseDefinition[] = [
     subtitle: 'Брендовые купюры, люксовые авто и элитные мемы',
     theme: 'Люкс и валюта',
     price: 2500,
-    coverImage: '/assets/aistudio/photo_5_2026-12-03_19-50-54_890b9040.jpg',
+    coverImage: 'assets/aistudio/photo_5_2026-12-03_19-50-54_890b9040.jpg',
     accentHex: '#eab308',
     items: [
       {
         id: 'lux-sedan',
         title: 'Очкарик-Седан на парковке',
-        image: '/assets/aistudio/photo_7_2026-12-03_19-50-54_58a99e82.jpg',
+        image: 'assets/aistudio/photo_7_2026-12-03_19-50-54_58a99e82.jpg',
         rarity: 'обычный',
         price: 1100,
         chance: 25,
@@ -330,7 +330,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'lux-choice',
         title: 'Ответственность — Мой выбор',
-        image: '/assets/aistudio/photo_29_2026-12-03_19-50-54_5c4b07d0.jpg',
+        image: 'assets/aistudio/photo_29_2026-12-03_19-50-54_5c4b07d0.jpg',
         rarity: 'обычный',
         price: 1250,
         chance: 15,
@@ -338,7 +338,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'lux-bmw',
         title: 'BMW с характером',
-        image: '/assets/aistudio/photo_8_2026-12-03_19-50-54_dfe9fbfd.jpg',
+        image: 'assets/aistudio/photo_8_2026-12-03_19-50-54_dfe9fbfd.jpg',
         rarity: 'необычный',
         price: 2150,
         chance: 25,
@@ -346,7 +346,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'lux-100rub',
         title: '100 Рублей (klagmayer mode)',
-        image: '/assets/aistudio/photo_4_2026-12-03_19-50-54_837847bc.jpg',
+        image: 'assets/aistudio/photo_4_2026-12-03_19-50-54_837847bc.jpg',
         rarity: 'крутой',
         price: 3650,
         chance: 15,
@@ -354,7 +354,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'lux-100usd',
         title: '100 Долларов Klagmaer',
-        image: '/assets/aistudio/photo_6_2026-12-03_19-50-54_4d5d3a00.jpg',
+        image: 'assets/aistudio/photo_6_2026-12-03_19-50-54_4d5d3a00.jpg',
         rarity: 'лтн',
         price: 5950,
         chance: 10,
@@ -362,7 +362,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'lux-500eur',
         title: '500 Евро Clagmayers Team',
-        image: '/assets/aistudio/photo_5_2026-12-03_19-50-54_890b9040.jpg',
+        image: 'assets/aistudio/photo_5_2026-12-03_19-50-54_890b9040.jpg',
         rarity: 'хайлайт из яиц',
         price: 9800,
         chance: 7,
@@ -370,7 +370,7 @@ export const CASES: CaseDefinition[] = [
       {
         id: 'lux-kemerovo',
         title: 'Кемеровский Хит (TRUE TIP)',
-        image: '/assets/aistudio/photo_20_2026-12-03_19-50-54_58906667.jpg',
+        image: 'assets/aistudio/photo_20_2026-12-03_19-50-54_58906667.jpg',
         rarity: 'TRUE TIP',
         price: 24000,
         chance: 3,
