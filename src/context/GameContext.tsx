@@ -25,6 +25,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from '../firebase';
@@ -35,13 +36,20 @@ import {
   LeaderboardPlayer,
   OwnedItem,
   PlayerProfile,
+  Rarity,
 } from '../types/game';
 import { ALL_ITEMS, RARITY_STYLES, rollCaseItem } from '../data/cases';
 import { soundEngine } from '../audio/soundEngine';
 
 const STARTING_COINS = 1500;
-const BONUS_AMOUNT = 500;
+const BONUS_AMOUNT = 200;
 const BONUS_COOLDOWN_MS = 60_000;
+
+interface BestDropInfo {
+  title?: string;
+  rarity?: Rarity;
+  price?: number;
+}
 
 function sanitizeNickname(raw: string): string {
   const cleaned = raw.trim().replace(/\s+/g, ' ').slice(0, 24);
@@ -54,17 +62,30 @@ function makeDocId(prefix = 'itm'): string {
   return `${prefix}_${Date.now()}_${rand}`;
 }
 
-function getBestItem(items: OwnedItem[]): { title?: string; rarity?: OwnedItem['rarity'] } {
-  if (items.length === 0) return {};
-  const sorted = [...items].sort((a, b) => {
-    const rankDiff = RARITY_STYLES[b.rarity].rank - RARITY_STYLES[a.rarity].rank;
-    if (rankDiff !== 0) return rankDiff;
-    return b.price - a.price;
-  });
-  return {
-    title: sorted[0].title.slice(0, 80),
-    rarity: sorted[0].rarity,
-  };
+function pickBetterDrop(current: BestDropInfo, candidate: { title: string; rarity: Rarity; price: number }): BestDropInfo {
+  const curPrice = current.price ?? 0;
+  const curRank = current.rarity ? RARITY_STYLES[current.rarity].rank : -1;
+  const candRank = RARITY_STYLES[candidate.rarity].rank;
+
+  if (!current.title || candidate.price > curPrice || (candidate.price === curPrice && candRank > curRank)) {
+    return {
+      title: candidate.title.slice(0, 80),
+      rarity: candidate.rarity,
+      price: candidate.price,
+    };
+  }
+  return current;
+}
+
+function getBestFromList(
+  items: { title: string; rarity: Rarity; price: number }[],
+  existingBest: BestDropInfo = {}
+): BestDropInfo {
+  let best = existingBest;
+  for (const item of items) {
+    best = pickBetterDrop(best, item);
+  }
+  return best;
 }
 
 interface GameContextValue {
@@ -123,7 +144,6 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [inventory, setInventory] = useState<OwnedItem[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardPlayer[]>([]);
 
-  // Keep refs for guest migration on first sign-in
   const guestProfileRef = useRef<PlayerProfile>(profile);
   const guestInventoryRef = useRef<OwnedItem[]>(inventory);
   useEffect(() => {
@@ -153,6 +173,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
             casesOpened: Number(data.casesOpened || 0),
             bestItemTitle: data.bestItemTitle ? String(data.bestItemTitle) : undefined,
             bestItemRarity: data.bestItemRarity || undefined,
+            bestItemPrice: data.bestItemPrice !== undefined ? Number(data.bestItemPrice) : undefined,
             updatedAtMs: ts,
           };
         });
@@ -190,6 +211,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           coins: guestProfileRef.current.coins || STARTING_COINS,
           casesOpened: guestProfileRef.current.casesOpened || 0,
           lastBonusAt: guestProfileRef.current.lastBonusAt || 0,
+          bestItemTitle: guestProfileRef.current.bestItemTitle,
+          bestItemRarity: guestProfileRef.current.bestItemRarity,
+          bestItemPrice: guestProfileRef.current.bestItemPrice,
         });
         setInventory(guestInventoryRef.current);
         return;
@@ -208,6 +232,11 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           );
           const starterCoins = Math.max(STARTING_COINS, guestProfileRef.current.coins);
           const starterCases = guestProfileRef.current.casesOpened;
+          const best = getBestFromList(guestInventoryRef.current, {
+            title: guestProfileRef.current.bestItemTitle,
+            rarity: guestProfileRef.current.bestItemRarity,
+            price: guestProfileRef.current.bestItemPrice,
+          });
 
           await setDoc(playerRef, {
             uid,
@@ -215,21 +244,32 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
             coins: starterCoins,
             casesOpened: starterCases,
             lastBonusAt: guestProfileRef.current.lastBonusAt || 0,
+            ...(best.title && best.rarity
+              ? {
+                  bestItemTitle: best.title,
+                  bestItemRarity: best.rarity,
+                  bestItemPrice: best.price ?? 0,
+                }
+              : {}),
             createdAt: serverTimestamp(),
             updatedAt: serverTimestamp(),
           });
 
-          const best = getBestItem(guestInventoryRef.current);
           await setDoc(lbRef, {
             uid,
             nickname: initialNickname,
             coins: starterCoins,
             casesOpened: starterCases,
-            ...(best.title ? { bestItemTitle: best.title, bestItemRarity: best.rarity } : {}),
+            ...(best.title && best.rarity
+              ? {
+                  bestItemTitle: best.title,
+                  bestItemRarity: best.rarity,
+                  bestItemPrice: best.price ?? 0,
+                }
+              : {}),
             updatedAt: serverTimestamp(),
           });
 
-          // Carry over guest items into newly created account
           if (guestInventoryRef.current.length > 0) {
             const batch = writeBatch(db);
             for (const gItem of guestInventoryRef.current.slice(0, 40)) {
@@ -261,6 +301,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 coins: Number(d.coins ?? 0),
                 casesOpened: Number(d.casesOpened ?? 0),
                 lastBonusAt: Number(d.lastBonusAt ?? 0),
+                bestItemTitle: d.bestItemTitle ? String(d.bestItemTitle) : undefined,
+                bestItemRarity: d.bestItemRarity || undefined,
+                bestItemPrice: d.bestItemPrice !== undefined ? Number(d.bestItemPrice) : undefined,
               });
             }
             setIsSyncing(false);
@@ -273,28 +316,31 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         );
 
+        // Query MUST filter by ownerId == uid to match firestore.rules list rule; sort client-side to avoid composite index
         const itemsQ = query(
           collection(db, 'players', uid, 'items'),
-          orderBy('createdAt', 'desc')
+          where('ownerId', '==', uid)
         );
         unsubItems = onSnapshot(
           itemsQ,
           (snap) => {
-            const items: OwnedItem[] = snap.docs.map((d) => {
-              const data = d.data();
-              const ms =
-                data.createdAt instanceof Timestamp ? data.createdAt.toMillis() : Date.now();
-              return {
-                id: d.id,
-                itemId: String(data.itemId),
-                title: String(data.title),
-                image: String(data.image),
-                rarity: data.rarity,
-                price: Number(data.price),
-                source: data.source || 'case',
-                createdAtMs: ms,
-              };
-            });
+            const items: OwnedItem[] = snap.docs
+              .map((d) => {
+                const data = d.data();
+                const ms =
+                  data.createdAt instanceof Timestamp ? data.createdAt.toMillis() : Date.now();
+                return {
+                  id: d.id,
+                  itemId: String(data.itemId),
+                  title: String(data.title),
+                  image: String(data.image),
+                  rarity: data.rarity,
+                  price: Number(data.price),
+                  source: data.source || 'case',
+                  createdAtMs: ms,
+                };
+              })
+              .sort((a, b) => b.createdAtMs - a.createdAtMs);
             setInventory(items);
           },
           (error) => {
@@ -315,12 +361,21 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
+  const currentAllTimeBest = useMemo<BestDropInfo>(() => {
+    const profileBest: BestDropInfo = {
+      title: profile.bestItemTitle,
+      rarity: profile.bestItemRarity,
+      price: profile.bestItemPrice,
+    };
+    return getBestFromList(inventory, profileBest);
+  }, [profile.bestItemTitle, profile.bestItemRarity, profile.bestItemPrice, inventory]);
+
   const syncLeaderboardAndProfile = useCallback(
     async (
       nextCoins: number,
       nextCasesOpened: number,
       nextNickname: string,
-      nextBest?: { title?: string; rarity?: OwnedItem['rarity'] },
+      nextBest: BestDropInfo,
       extraLastBonusAt?: number
     ) => {
       if (!user) return;
@@ -329,26 +384,36 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const playerRef = doc(db, 'players', uid);
       const lbRef = doc(db, 'leaderboard', uid);
 
+      const bestFields =
+        nextBest.title && nextBest.rarity
+          ? {
+              bestItemTitle: nextBest.title.slice(0, 80),
+              bestItemRarity: nextBest.rarity,
+              bestItemPrice: Math.max(0, Math.round(nextBest.price ?? 0)),
+            }
+          : {};
+
       batch.update(playerRef, {
         nickname: nextNickname,
         coins: Math.max(0, Math.round(nextCoins)),
         casesOpened: Math.max(0, Math.round(nextCasesOpened)),
         ...(extraLastBonusAt !== undefined ? { lastBonusAt: extraLastBonusAt } : {}),
+        ...bestFields,
         updatedAt: serverTimestamp(),
       });
 
-      const lbPayload: Record<string, unknown> = {
-        uid,
-        nickname: nextNickname,
-        coins: Math.max(0, Math.round(nextCoins)),
-        casesOpened: Math.max(0, Math.round(nextCasesOpened)),
-        updatedAt: serverTimestamp(),
-      };
-      if (nextBest?.title && nextBest?.rarity) {
-        lbPayload.bestItemTitle = nextBest.title.slice(0, 80);
-        lbPayload.bestItemRarity = nextBest.rarity;
-      }
-      batch.set(lbRef, lbPayload, { merge: true });
+      batch.set(
+        lbRef,
+        {
+          uid,
+          nickname: nextNickname,
+          coins: Math.max(0, Math.round(nextCoins)),
+          casesOpened: Math.max(0, Math.round(nextCasesOpened)),
+          ...bestFields,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
 
       try {
         await batch.commit();
@@ -395,10 +460,10 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         profile.coins,
         profile.casesOpened,
         safe,
-        getBestItem(inventory)
+        currentAllTimeBest
       );
     },
-    [user, profile.coins, profile.casesOpened, inventory, syncLeaderboardAndProfile]
+    [user, profile.coins, profile.casesOpened, currentAllTimeBest, syncLeaderboardAndProfile]
   );
 
   const claimBonus = useCallback(async (): Promise<{ ok: boolean; waitSeconds?: number }> => {
@@ -416,11 +481,11 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       nextCoins,
       profile.casesOpened,
       profile.nickname,
-      getBestItem(inventory),
+      currentAllTimeBest,
       now
     );
     return { ok: true };
-  }, [user, profile, inventory, syncLeaderboardAndProfile]);
+  }, [user, profile, currentAllTimeBest, syncLeaderboardAndProfile]);
 
   const spendCoinsForCase = useCallback(
     async (
@@ -432,25 +497,29 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const winner = rollCaseItem(caseDef);
       const nextCoins = profile.coins - caseDef.price;
       const nextCases = profile.casesOpened + 1;
+      const nextBest = pickBetterDrop(currentAllTimeBest, winner);
 
       if (!user) {
         setProfile((prev) => ({
           ...prev,
           coins: nextCoins,
           casesOpened: nextCases,
+          bestItemTitle: nextBest.title,
+          bestItemRarity: nextBest.rarity,
+          bestItemPrice: nextBest.price,
         }));
       } else {
         await syncLeaderboardAndProfile(
           nextCoins,
           nextCases,
           profile.nickname,
-          getBestItem(inventory)
+          nextBest
         );
       }
 
       return { ok: true, winner };
     },
-    [user, profile, inventory, syncLeaderboardAndProfile]
+    [user, profile, currentAllTimeBest, syncLeaderboardAndProfile]
   );
 
   const keepCaseDrop = useCallback(
@@ -467,8 +536,16 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         createdAtMs: Date.now(),
       };
 
+      const nextBest = pickBetterDrop(currentAllTimeBest, item);
+
       if (!user) {
         setInventory((prev) => [newOwned, ...prev]);
+        setProfile((prev) => ({
+          ...prev,
+          bestItemTitle: nextBest.title,
+          bestItemRarity: nextBest.rarity,
+          bestItemPrice: nextBest.price,
+        }));
         return newOwned;
       }
 
@@ -487,8 +564,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         createdAt: serverTimestamp(),
       });
 
-      const nextBest = getBestItem([newOwned, ...inventory]);
       if (nextBest.title && nextBest.rarity) {
+        batch.update(doc(db, 'players', uid), {
+          bestItemTitle: nextBest.title,
+          bestItemRarity: nextBest.rarity,
+          bestItemPrice: nextBest.price ?? 0,
+          updatedAt: serverTimestamp(),
+        });
         batch.set(
           doc(db, 'leaderboard', uid),
           {
@@ -498,6 +580,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
             casesOpened: profile.casesOpened,
             bestItemTitle: nextBest.title,
             bestItemRarity: nextBest.rarity,
+            bestItemPrice: nextBest.price ?? 0,
             updatedAt: serverTimestamp(),
           },
           { merge: true }
@@ -511,24 +594,31 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return newOwned;
     },
-    [user, inventory, profile]
+    [user, currentAllTimeBest, profile]
   );
 
   const sellDirectDrop = useCallback(
     async (item: CaseItem) => {
       const nextCoins = profile.coins + item.price;
+      const nextBest = pickBetterDrop(currentAllTimeBest, item);
       if (!user) {
-        setProfile((prev) => ({ ...prev, coins: nextCoins }));
+        setProfile((prev) => ({
+          ...prev,
+          coins: nextCoins,
+          bestItemTitle: nextBest.title,
+          bestItemRarity: nextBest.rarity,
+          bestItemPrice: nextBest.price,
+        }));
         return;
       }
       await syncLeaderboardAndProfile(
         nextCoins,
         profile.casesOpened,
         profile.nickname,
-        getBestItem(inventory)
+        nextBest
       );
     },
-    [user, profile, inventory, syncLeaderboardAndProfile]
+    [user, profile, currentAllTimeBest, syncLeaderboardAndProfile]
   );
 
   const sellInventoryItem = useCallback(
@@ -584,7 +674,6 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     const uid = user.uid;
-    // Firestore batch supports up to 500 ops; chunk safely at 450
     const chunks: OwnedItem[][] = [];
     for (let i = 0; i < inventory.length; i += 450) {
       chunks.push(inventory.slice(i, i + 450));
@@ -662,11 +751,23 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         : undefined;
 
+      const nextBest = crafted
+        ? pickBetterDrop(currentAllTimeBest, crafted)
+        : currentAllTimeBest;
+
       if (!user) {
         setInventory((prev) => {
           const withoutSource = prev.filter((i) => i.id !== sourceItem.id);
           return crafted ? [crafted, ...withoutSource] : withoutSource;
         });
+        if (crafted) {
+          setProfile((prev) => ({
+            ...prev,
+            bestItemTitle: nextBest.title,
+            bestItemRarity: nextBest.rarity,
+            bestItemPrice: nextBest.price,
+          }));
+        }
         return { ok: true, won, chance, newItem: crafted };
       }
 
@@ -687,11 +788,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           createdAt: serverTimestamp(),
         });
 
-        const nextBest = getBestItem([
-          crafted,
-          ...inventory.filter((i) => i.id !== sourceItem.id),
-        ]);
         if (nextBest.title && nextBest.rarity) {
+          batch.update(doc(db, 'players', uid), {
+            bestItemTitle: nextBest.title,
+            bestItemRarity: nextBest.rarity,
+            bestItemPrice: nextBest.price ?? 0,
+            updatedAt: serverTimestamp(),
+          });
           batch.set(
             doc(db, 'leaderboard', uid),
             {
@@ -701,6 +804,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
               casesOpened: profile.casesOpened,
               bestItemTitle: nextBest.title,
               bestItemRarity: nextBest.rarity,
+              bestItemPrice: nextBest.price ?? 0,
               updatedAt: serverTimestamp(),
             },
             { merge: true }
@@ -716,7 +820,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       return { ok: true, won, chance, newItem: crafted };
     },
-    [user, inventory, profile]
+    [user, currentAllTimeBest, profile]
   );
 
   const runRushSettle = useCallback(
@@ -740,7 +844,6 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { ok: false, won: false, crashPoint: 1, payout: 0, error: 'Некорректный множитель' };
       }
 
-      // Fair crash distribution with 5% house edge
       const u = Math.max(0.01, Math.random());
       const rawCrash = Math.floor((0.95 / u) * 100) / 100;
       const crashPoint = Math.min(35, Math.max(1.0, rawCrash));
@@ -755,13 +858,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           nextCoins,
           profile.casesOpened,
           profile.nickname,
-          getBestItem(inventory)
+          currentAllTimeBest
         );
       }
 
       return { ok: true, won, crashPoint, payout };
     },
-    [user, profile, inventory, syncLeaderboardAndProfile]
+    [user, profile, currentAllTimeBest, syncLeaderboardAndProfile]
   );
 
   const runContract = useCallback(
@@ -782,7 +885,6 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           : ALL_ITEMS.filter((i) => i.price >= minOut).slice(0, 5);
       const finalPool = pool.length > 0 ? pool : [ALL_ITEMS[ALL_ITEMS.length - 1]];
 
-      // Slight weight toward middle-high value items
       const chosen = finalPool[Math.floor(Math.random() * finalPool.length)];
       const newDocId = makeDocId('ctr');
       const crafted: OwnedItem = {
@@ -797,9 +899,16 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
 
       const selectedIds = new Set(selectedItems.map((i) => i.id));
+      const nextBest = pickBetterDrop(currentAllTimeBest, crafted);
 
       if (!user) {
         setInventory((prev) => [crafted, ...prev.filter((i) => !selectedIds.has(i.id))]);
+        setProfile((prev) => ({
+          ...prev,
+          bestItemTitle: nextBest.title,
+          bestItemRarity: nextBest.rarity,
+          bestItemPrice: nextBest.price,
+        }));
         return { ok: true, crafted };
       }
 
@@ -820,11 +929,13 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         createdAt: serverTimestamp(),
       });
 
-      const nextBest = getBestItem([
-        crafted,
-        ...inventory.filter((i) => !selectedIds.has(i.id)),
-      ]);
       if (nextBest.title && nextBest.rarity) {
+        batch.update(doc(db, 'players', uid), {
+          bestItemTitle: nextBest.title,
+          bestItemRarity: nextBest.rarity,
+          bestItemPrice: nextBest.price ?? 0,
+          updatedAt: serverTimestamp(),
+        });
         batch.set(
           doc(db, 'leaderboard', uid),
           {
@@ -834,6 +945,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
             casesOpened: profile.casesOpened,
             bestItemTitle: nextBest.title,
             bestItemRarity: nextBest.rarity,
+            bestItemPrice: nextBest.price ?? 0,
             updatedAt: serverTimestamp(),
           },
           { merge: true }
@@ -848,10 +960,9 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       return { ok: true, crafted };
     },
-    [user, inventory, profile]
+    [user, currentAllTimeBest, profile]
   );
 
-  // Unlock calm main-menu music gracefully on first pointer interaction
   useEffect(() => {
     const onFirstInteraction = () => {
       soundEngine.unlockAndStartMusicIfEnabled();

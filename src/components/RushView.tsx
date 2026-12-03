@@ -55,7 +55,6 @@ export const RushView: React.FC = () => {
     const step = (now: number) => {
       const elapsed = now - startTime;
       const t = Math.min(1, elapsed / durationMs);
-      // Smooth exponential-feeling climb
       const eased = 1 - Math.pow(1 - t, 2.2);
       const current = 1 + (stopAt - 1) * eased;
       setLiveMult(Number(current.toFixed(2)));
@@ -98,9 +97,9 @@ export const RushView: React.FC = () => {
 
   return (
     <section className="space-y-6">
-      <div className="border-b border-white/[0.08] pb-5">
+      <div className="border-b border-blue-500/20 pb-5">
         <h1 className="font-display text-3xl font-extrabold text-white">
-          Rush
+          Раш
         </h1>
         <p className="text-sm text-slate-400 mt-1">
           Быстрый режим на множитель. Выберите ставку и целевой коэффициент — если график дойдёт до цели, ставка умножается.
@@ -108,8 +107,7 @@ export const RushView: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Controls Panel */}
-        <div className="lg:col-span-5 bg-[#131924] border border-white/[0.08] rounded-xl p-6 space-y-5 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-gradient-to-br from-[#0D172E] to-[#070C17] border border-blue-500/20 rounded-xl p-6 space-y-5 flex flex-col justify-between">
           <div className="space-y-5">
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-slate-400">
@@ -130,7 +128,7 @@ export const RushView: React.FC = () => {
                   disabled={isRunning}
                   value={bet}
                   onChange={(e) => setBet(Math.max(0, Math.round(Number(e.target.value))))}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#0B0F17] border border-white/10 text-white font-mono-num font-bold text-base focus:outline-none focus:border-amber-400"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#050812] border border-blue-500/25 text-white font-mono-num font-bold text-base focus:outline-none focus:border-blue-400"
                 />
               </div>
               <div className="grid grid-cols-4 gap-2">
@@ -145,7 +143,7 @@ export const RushView: React.FC = () => {
                     type="button"
                     disabled={isRunning}
                     onClick={btn.fn}
-                    className="py-1.5 rounded-md bg-[#1C2434] hover:bg-[#242f42] text-xs font-mono-num font-semibold text-slate-300 cursor-pointer"
+                    className="py-1.5 rounded-md bg-[#0E1A33] hover:bg-[#16284D] text-xs font-mono-num font-semibold text-slate-300 cursor-pointer"
                   >
                     {btn.label}
                   </button>
@@ -156,7 +154,7 @@ export const RushView: React.FC = () => {
             <div className="space-y-2.5">
               <div className="flex items-center justify-between text-xs text-slate-400">
                 <span>Целевой множитель</span>
-                <span className="font-mono-num font-bold text-amber-400 text-sm">
+                <span className="font-mono-num font-bold text-blue-300 text-sm">
                   {targetMult.toFixed(2)}x
                 </span>
               </div>
@@ -168,7 +166,7 @@ export const RushView: React.FC = () => {
                 disabled={isRunning}
                 value={targetMult}
                 onChange={(e) => setTargetMult(Number(e.target.value))}
-                className="w-full accent-amber-400 cursor-pointer"
+                className="w-full accent-blue-500 cursor-pointer"
               />
               <div className="grid grid-cols-5 gap-2">
                 {[1.5, 2.0, 3.0, 5.0, 10.0].map((m) => (
@@ -179,8 +177,8 @@ export const RushView: React.FC = () => {
                     onClick={() => setTargetMult(m)}
                     className={`py-1.5 rounded-md text-xs font-mono-num font-semibold cursor-pointer ${
                       Math.abs(targetMult - m) < 0.05
-                        ? 'bg-amber-500 text-slate-950'
-                        : 'bg-[#1C2434] text-slate-300 hover:text-white'
+                        ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white'
+                        : 'bg-[#0E1A33] text-slate-300 hover:text-white'
                     }`}
                   >
                     {m}x
@@ -189,10 +187,10 @@ export const RushView: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-white/[0.06] grid grid-cols-2 gap-4 text-sm">
+            <div className="pt-3 border-t border-blue-500/15 grid grid-cols-2 gap-4 text-sm">
               <div>
                 <div className="text-xs text-slate-400">Шанс прохода</div>
-                <div className="font-mono-num font-bold text-emerald-400 text-lg">
+                <div className="font-mono-num font-bold text-cyan-300 text-lg">
                   {winChance}%
                 </div>
               </div>
@@ -209,18 +207,17 @@ export const RushView: React.FC = () => {
             type="button"
             disabled={isRunning || bet < 10 || bet > profile.coins}
             onClick={handleLaunchRush}
-            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 font-bold text-base transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-lg bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-cyan-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-bold text-base transition-all cursor-pointer shadow-[0_0_24px_-6px_rgba(59,130,246,0.6)]"
           >
             <Flame className="w-5 h-5" />
-            <span>{isRunning ? 'В полёте...' : 'Запустить Rush'}</span>
+            <span>{isRunning ? 'В полёте...' : 'Запустить Раш'}</span>
           </button>
         </div>
 
-        {/* Live Rush Gauge Stage */}
-        <div className="lg:col-span-7 bg-[#131924] border border-white/[0.08] rounded-xl p-6 flex flex-col justify-between space-y-6">
+        <div className="lg:col-span-7 bg-gradient-to-br from-[#0D172E] to-[#070C17] border border-blue-500/20 rounded-xl p-6 flex flex-col justify-between space-y-6">
           <div className="flex items-center justify-between text-xs text-slate-400">
             <span className="inline-flex items-center gap-1.5">
-              <TrendingUp className="w-4 h-4 text-amber-400" />
+              <TrendingUp className="w-4 h-4 text-blue-400" />
               <span>График коэффициента</span>
             </span>
             <span className="font-mono-num">
@@ -228,7 +225,7 @@ export const RushView: React.FC = () => {
             </span>
           </div>
 
-          <div className="bg-[#0B0F17] border border-white/[0.06] rounded-xl py-12 px-6 flex flex-col items-center justify-center space-y-6">
+          <div className="bg-[#050812] border border-blue-500/15 rounded-xl py-12 px-6 flex flex-col items-center justify-center space-y-6">
             <div
               className={`font-mono-num text-6xl sm:text-7xl font-extrabold tracking-tight transition-colors ${
                 rushState === 'won'
@@ -242,14 +239,14 @@ export const RushView: React.FC = () => {
             </div>
 
             <div className="w-full max-w-md space-y-2">
-              <div className="w-full h-3.5 bg-[#1C2434] rounded-full overflow-hidden">
+              <div className="w-full h-3.5 bg-[#0E1A33] rounded-full overflow-hidden">
                 <div
                   className={`h-full transition-colors ${
                     rushState === 'won'
                       ? 'bg-emerald-500'
                       : rushState === 'crashed'
                       ? 'bg-red-500'
-                      : 'bg-amber-400'
+                      : 'bg-gradient-to-r from-blue-500 to-cyan-400'
                   }`}
                   style={{ width: `${progressRatio}%` }}
                 />
@@ -271,7 +268,6 @@ export const RushView: React.FC = () => {
             )}
           </div>
 
-          {/* Recent Rush Rounds */}
           <div className="space-y-2">
             <div className="text-xs text-slate-400">Последние раунды</div>
             {history.length === 0 ? (

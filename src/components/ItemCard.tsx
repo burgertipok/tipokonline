@@ -31,14 +31,14 @@ export const ItemCard: React.FC<ItemCardProps> = ({
 
   const innerContent = (
     <div
-      className={`h-full flex flex-col justify-between bg-[#131924] rounded-[10px] overflow-hidden transition-transform duration-150 ${
-        selected ? 'ring-2 ring-amber-400 bg-[#1A2232]' : ''
+      className={`h-full flex flex-col justify-between bg-gradient-to-b from-[#0D172D] to-[#070C18] rounded-[10px] overflow-hidden transition-transform duration-150 ${
+        selected ? 'ring-2 ring-blue-400 from-[#132344] to-[#0A1224]' : ''
       } ${onClick ? 'cursor-pointer hover:-translate-y-0.5' : ''}`}
     >
       <div
         className={`relative w-full ${
           compact ? 'aspect-square' : 'aspect-[4/3]'
-        } bg-[#0B0F17] overflow-hidden`}
+        } bg-[#050811] overflow-hidden`}
       >
         {!imgError ? (
           <img
@@ -55,7 +55,7 @@ export const ItemCard: React.FC<ItemCardProps> = ({
             <span className="text-xs text-slate-400 line-clamp-2">{title}</span>
           </div>
         )}
-        <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#131924] via-[#131924]/50 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#0B1325] via-[#0B1325]/50 to-transparent pointer-events-none" />
       </div>
 
       <div className={`${compact ? 'p-2.5' : 'p-3.5'} flex flex-col gap-1.5 flex-1 justify-between`}>
@@ -75,7 +75,7 @@ export const ItemCard: React.FC<ItemCardProps> = ({
           </h4>
         </div>
 
-        <div className="pt-1.5 flex items-center justify-between gap-2 border-t border-white/[0.06]">
+        <div className="pt-1.5 flex items-center justify-between gap-2 border-t border-blue-500/15">
           <span className="font-mono-num text-xs font-bold text-amber-400">
             {price.toLocaleString('ru-RU')} 🪙
           </span>
@@ -100,7 +100,7 @@ export const ItemCard: React.FC<ItemCardProps> = ({
   return (
     <div
       onClick={onClick}
-      className={`rounded-xl border-2 ${style.borderClass} ${style.glowClass} bg-[#131924] h-full overflow-hidden`}
+      className={`rounded-xl border-2 ${style.borderClass} ${style.glowClass} bg-[#0A1326] h-full overflow-hidden`}
     >
       {innerContent}
     </div>

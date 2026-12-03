@@ -40,14 +40,14 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
     const res = await claimBonus();
     if (res.ok) {
       soundEngine.playWin();
-      setBonusMessage('+500 монет начислено');
+      setBonusMessage('+200 монет начислено');
     } else if (res.waitSeconds) {
       setBonusMessage(`Бонус через ${res.waitSeconds} с`);
     }
   };
 
   return (
-    <div className="bg-[#131924] border-b border-white/[0.06]">
+    <div className="bg-gradient-to-r from-[#070D1C]/90 via-[#0B1630]/90 to-[#070D1C]/90 border-b border-blue-500/15">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3 sm:gap-5">
           <div className="flex items-center gap-2 text-sm">
@@ -58,7 +58,7 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
             </span>
           </div>
 
-          <span className="text-slate-600" aria-hidden="true">
+          <span className="text-blue-500/40" aria-hidden="true">
             ·
           </span>
 
@@ -68,11 +68,11 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
               soundEngine.playClick();
               onOpenInventory();
             }}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#1C2434] hover:bg-[#242f42] text-sm font-medium text-slate-200 border border-white/[0.08] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0E1A33] hover:bg-[#142547] text-sm font-medium text-slate-200 border border-blue-400/20 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Backpack className="w-4 h-4 text-amber-400 shrink-0" />
+            <Backpack className="w-4 h-4 text-blue-400 shrink-0" />
             <span>Инвентарь</span>
-            <span className="font-mono-num text-amber-300 font-semibold">
+            <span className="font-mono-num text-blue-300 font-semibold">
               {inventory.length}
             </span>
           </button>
@@ -80,14 +80,14 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
           <button
             type="button"
             onClick={handleClaimBonus}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-400/30 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Gift className="w-4 h-4 shrink-0" />
-            <span>Бонус +500</span>
+            <span>Бонус +200</span>
           </button>
 
           {bonusMessage && (
-            <span className="text-xs font-medium text-emerald-300">
+            <span className="text-xs font-medium text-cyan-300">
               {bonusMessage}
             </span>
           )}
@@ -98,7 +98,7 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
             <button
               type="button"
               onClick={onOpenAccount}
-              className="text-xs text-amber-300 hover:text-amber-200 underline underline-offset-4 cursor-pointer whitespace-nowrap"
+              className="text-xs text-blue-300 hover:text-blue-200 underline underline-offset-4 cursor-pointer whitespace-nowrap"
             >
               Гостевой режим · Войдите для сохранения и лидерборда
             </button>
@@ -111,16 +111,16 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
             </span>
           )}
 
-          <div className="flex items-center gap-2 pl-3 border-l border-white/[0.08]">
+          <div className="flex items-center gap-2 pl-3 border-l border-blue-500/20">
             <button
               type="button"
               onClick={handleToggleMusic}
               title={musicOn ? 'Выключить музыку' : 'Включить спокойную музыку'}
               aria-label={musicOn ? 'Выключить музыку' : 'Включить музыку'}
-              className="p-1.5 rounded-md bg-[#1C2434] hover:bg-[#242f42] text-slate-300 transition-colors cursor-pointer"
+              className="p-1.5 rounded-md bg-[#0E1A33] hover:bg-[#142547] text-slate-300 transition-colors cursor-pointer"
             >
               {musicOn ? (
-                <Volume2 className="w-4 h-4 text-amber-400" />
+                <Volume2 className="w-4 h-4 text-blue-400" />
               ) : (
                 <VolumeX className="w-4 h-4 text-slate-500" />
               )}
@@ -133,7 +133,7 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
               value={volume}
               onChange={handleVolumeChange}
               aria-label="Громкость музыки"
-              className="w-16 sm:w-20 accent-amber-400 cursor-pointer"
+              className="w-16 sm:w-20 accent-blue-500 cursor-pointer"
             />
           </div>
         </div>

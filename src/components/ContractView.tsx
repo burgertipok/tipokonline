@@ -67,7 +67,7 @@ export const ContractView: React.FC = () => {
 
   return (
     <section className="space-y-6">
-      <div className="border-b border-white/[0.08] pb-5">
+      <div className="border-b border-blue-500/20 pb-5">
         <h1 className="font-display text-3xl font-extrabold text-white">
           Контракт обмена
         </h1>
@@ -77,7 +77,7 @@ export const ContractView: React.FC = () => {
       </div>
 
       {/* Contract Table */}
-      <div className="bg-[#131924] border border-white/[0.08] rounded-xl p-6 space-y-6">
+      <div className="bg-gradient-to-br from-[#0D172E] to-[#070C17] border border-blue-500/20 rounded-xl p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="text-sm font-semibold text-white">
@@ -95,7 +95,7 @@ export const ContractView: React.FC = () => {
                   <span aria-hidden="true">·</span>
                   <span>
                     Возможный результат:{' '}
-                    <strong className="font-mono-num text-emerald-400">
+                    <strong className="font-mono-num text-cyan-300">
                       {minOut.toLocaleString('ru-RU')} – {maxOut.toLocaleString('ru-RU')} 🪙
                     </strong>
                   </span>
@@ -110,7 +110,7 @@ export const ContractView: React.FC = () => {
                 type="button"
                 disabled={isForging}
                 onClick={() => setSelectedIds([])}
-                className="px-3.5 py-2 rounded-lg bg-[#1C2434] hover:bg-[#242f42] text-xs font-medium text-slate-300 cursor-pointer"
+                className="px-3.5 py-2 rounded-lg bg-[#0E1A33] hover:bg-[#16284D] text-xs font-medium text-slate-300 cursor-pointer"
               >
                 Очистить
               </button>
@@ -119,7 +119,7 @@ export const ContractView: React.FC = () => {
               type="button"
               disabled={selectedItems.length < 3 || isForging}
               onClick={handleSignContract}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-cyan-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-bold text-sm transition-all cursor-pointer whitespace-nowrap shadow-[0_0_20px_-6px_rgba(59,130,246,0.6)]"
             >
               <FileSignature className="w-4 h-4" />
               <span>{isForging ? 'Подписываем...' : 'Подписать контракт'}</span>
@@ -131,7 +131,7 @@ export const ContractView: React.FC = () => {
 
         {/* Crafted Result Banner */}
         {craftedItem && (
-          <div className="bg-[#182030] border border-amber-400/35 rounded-xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="bg-gradient-to-r from-[#0F1B38] to-[#0A1328] border border-blue-400/35 rounded-xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="w-24 shrink-0">
                 <ItemCard
@@ -143,7 +143,7 @@ export const ContractView: React.FC = () => {
                 />
               </div>
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-300">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Результат контракта</span>
                 </div>
@@ -179,7 +179,7 @@ export const ContractView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCraftedItem(null)}
-                className="px-4 py-2 rounded-lg bg-[#242f42] hover:bg-[#2d3a52] text-white text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-cyan-500 text-white text-xs font-semibold cursor-pointer"
               >
                 Отлично
               </button>
@@ -195,7 +195,7 @@ export const ContractView: React.FC = () => {
               return (
                 <div
                   key={idx}
-                  className="h-36 rounded-xl border border-dashed border-white/10 bg-[#0B0F17] flex items-center justify-center text-xs font-mono-num text-slate-600"
+                  className="h-36 rounded-xl border border-dashed border-blue-400/20 bg-[#050812] flex items-center justify-center text-xs font-mono-num text-slate-600"
                 >
                   Слот {idx + 1}
                 </div>
@@ -205,13 +205,13 @@ export const ContractView: React.FC = () => {
             return (
               <div
                 key={slotItem.id}
-                className={`relative rounded-xl border-2 ${st.borderClass} bg-[#0B0F17] overflow-hidden h-36 flex flex-col`}
+                className={`relative rounded-xl border-2 ${st.borderClass} bg-[#050812] overflow-hidden h-36 flex flex-col`}
               >
                 <button
                   type="button"
                   onClick={() => toggleItem(slotItem.id)}
                   aria-label="Убрать из контракта"
-                  className="absolute top-1.5 right-1.5 z-10 p-1 rounded bg-black/70 text-slate-200 hover:text-white cursor-pointer"
+                  className="absolute top-1.5 right-1.5 z-10 p-1 rounded bg-black/75 text-slate-200 hover:text-white cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -236,7 +236,7 @@ export const ContractView: React.FC = () => {
       </div>
 
       {/* Inventory Selection */}
-      <div className="bg-[#131924] border border-white/[0.08] rounded-xl p-5 space-y-4">
+      <div className="bg-gradient-to-br from-[#0D172E] to-[#070C17] border border-blue-500/20 rounded-xl p-5 space-y-4">
         <h2 className="font-display text-lg font-bold text-white">
           Выберите предметы из инвентаря ({inventory.length})
         </h2>

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Coins, Play, Sparkles, Zap } from 'lucide-react';
 import { CASES, RARITY_STYLES, pickWeightedFillerItem } from '../data/cases';
-import { CaseDefinition, CaseItem } from '../types/game';
+import { CaseDefinition, CaseItem, OwnedItem } from '../types/game';
 import { useGame } from '../context/GameContext';
 import { ItemCard } from './ItemCard';
 import { soundEngine } from '../audio/soundEngine';
@@ -13,7 +13,7 @@ const REEL_LENGTH = 48;
 const WINNER_INDEX = 38;
 
 export const CasesView: React.FC = () => {
-  const { profile, spendCoinsForCase, keepCaseDrop, sellDirectDrop } = useGame();
+  const { profile, spendCoinsForCase, keepCaseDrop, sellInventoryItem } = useGame();
   const [selectedCase, setSelectedCase] = useState<CaseDefinition | null>(null);
   const [fastMode, setFastMode] = useState(false);
 
@@ -21,14 +21,16 @@ export const CasesView: React.FC = () => {
   const [reelItems, setReelItems] = useState<CaseItem[]>([]);
   const [translateX, setTranslateX] = useState(0);
   const [transitionDurationMs, setTransitionDurationMs] = useState(0);
-  const [pendingDrop, setPendingDrop] = useState<CaseItem | null>(null);
+  const [pendingDrop, setPendingDrop] = useState<{
+    item: CaseItem;
+    owned: OwnedItem | null;
+  } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const tickTimerRef = useRef<number | null>(null);
 
-  // Build idle preview strip when selecting a case
   useEffect(() => {
     if (!selectedCase) return;
     const preview: CaseItem[] = [];
@@ -77,7 +79,6 @@ export const CasesView: React.FC = () => {
       }
     }
 
-    // Reset strip position instantly before animating
     setTransitionDurationMs(0);
     setTranslateX(0);
     setReelItems(strip);
@@ -85,7 +86,6 @@ export const CasesView: React.FC = () => {
 
     const duration = fastMode ? 1200 : 4200;
 
-    // Schedule roulette ticks
     if (tickTimerRef.current) clearInterval(tickTimerRef.current);
     let tickCount = 0;
     const maxTicks = fastMode ? 12 : 34;
@@ -107,40 +107,42 @@ export const CasesView: React.FC = () => {
       });
     });
 
-    window.setTimeout(() => {
+    window.setTimeout(async () => {
       if (tickTimerRef.current) {
         clearInterval(tickTimerRef.current);
         tickTimerRef.current = null;
       }
-      setIsSpinning(false);
-      setPendingDrop(winner);
       soundEngine.playDropSound(winner.rarity);
+      // Save drop into inventory immediately so nothing is ever lost
+      const savedOwned = await keepCaseDrop(winner, 'case');
+      setIsSpinning(false);
+      setPendingDrop({ item: winner, owned: savedOwned });
     }, duration + 80);
   };
 
-  const handleKeepDrop = async () => {
+  const handleKeepDrop = () => {
     if (!pendingDrop) return;
     soundEngine.playClick();
-    const drop = pendingDrop;
+    const title = pendingDrop.item.title;
     setPendingDrop(null);
-    await keepCaseDrop(drop, 'case');
-    setStatusNotice(`«${drop.title}» добавлен в инвентарь`);
+    setStatusNotice(`«${title}» сохранён в инвентаре`);
   };
 
   const handleSellDrop = async () => {
     if (!pendingDrop) return;
     soundEngine.playWin();
-    const drop = pendingDrop;
+    const { item, owned } = pendingDrop;
     setPendingDrop(null);
-    await sellDirectDrop(drop);
-    setStatusNotice(`Продано за ${drop.price.toLocaleString('ru-RU')} монет`);
+    if (owned) {
+      await sellInventoryItem(owned.id);
+    }
+    setStatusNotice(`Продано за ${item.price.toLocaleString('ru-RU')} монет`);
   };
 
-  // CASE CATALOG VIEW
   if (!selectedCase) {
     return (
       <section className="space-y-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/[0.08] pb-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-blue-500/20 pb-6">
           <div className="space-y-2 max-w-2xl">
             <h1 className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight text-balance">
               Тематические кейсы
@@ -175,19 +177,19 @@ export const CasesView: React.FC = () => {
                   soundEngine.playClick();
                   setSelectedCase(c);
                 }}
-                className="group text-left bg-[#131924] hover:bg-[#182030] border border-white/[0.08] hover:border-amber-400/50 rounded-xl overflow-hidden transition-all duration-200 cursor-pointer flex flex-col justify-between"
+                className="group text-left bg-gradient-to-br from-[#0D172E] to-[#070C17] hover:from-[#12203F] hover:to-[#0A1224] border border-blue-500/20 hover:border-blue-400/60 rounded-xl overflow-hidden transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-[0_12px_30px_-15px_rgba(30,64,175,0.45)]"
               >
-                <div className="relative aspect-[16/10] w-full bg-[#0B0F17] overflow-hidden">
+                <div className="relative aspect-[16/10] w-full bg-[#050811] overflow-hidden">
                   <img
                     src={c.coverImage}
                     alt={c.name}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#131924] via-black/30 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B1429] via-black/30 to-transparent" />
                   <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
                     <div>
-                      <p className="text-xs text-slate-300">{c.theme}</p>
+                      <p className="text-xs text-blue-200/80">{c.theme}</p>
                       <h2 className="font-display text-xl font-bold text-white">
                         {c.name}
                       </h2>
@@ -200,14 +202,14 @@ export const CasesView: React.FC = () => {
                     {c.subtitle}
                   </p>
 
-                  <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between gap-3">
+                  <div className="pt-3 border-t border-blue-500/15 flex items-center justify-between gap-3">
                     <div className="text-xs text-slate-400">
                       Макс. дроп:{' '}
                       <span className="font-mono-num text-slate-200 font-semibold">
                         {topDrop.price.toLocaleString('ru-RU')} 🪙
                       </span>
                     </div>
-                    <span className="px-3.5 py-1.5 rounded-lg bg-amber-500 group-hover:bg-amber-400 text-slate-950 font-mono-num font-bold text-sm transition-colors whitespace-nowrap">
+                    <span className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-blue-500 group-hover:from-blue-500 group-hover:to-cyan-500 text-white font-mono-num font-bold text-sm transition-all whitespace-nowrap">
                       {c.price.toLocaleString('ru-RU')} 🪙
                     </span>
                   </div>
@@ -220,7 +222,6 @@ export const CasesView: React.FC = () => {
     );
   }
 
-  // CASE DETAIL & ROULETTE ARENA
   return (
     <section className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -231,7 +232,7 @@ export const CasesView: React.FC = () => {
             soundEngine.playClick();
             setSelectedCase(null);
           }}
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white disabled:opacity-40 cursor-pointer"
+          className="inline-flex items-center gap-2 text-sm font-medium text-blue-200 hover:text-white disabled:opacity-40 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Назад ко всем кейсам</span>
@@ -250,7 +251,7 @@ export const CasesView: React.FC = () => {
       </div>
 
       {/* Roulette Stage */}
-      <div className="bg-[#131924] border border-white/[0.08] rounded-xl p-5 sm:p-6 space-y-6">
+      <div className="bg-gradient-to-br from-[#0D172E] to-[#070C17] border border-blue-500/20 rounded-xl p-5 sm:p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
@@ -265,9 +266,9 @@ export const CasesView: React.FC = () => {
               checked={fastMode}
               onChange={(e) => setFastMode(e.target.checked)}
               disabled={isSpinning}
-              className="accent-amber-400 w-4 h-4 cursor-pointer"
+              className="accent-blue-500 w-4 h-4 cursor-pointer"
             />
-            <Zap className="w-4 h-4 text-amber-400" />
+            <Zap className="w-4 h-4 text-blue-400" />
             <span>Быстрое открытие</span>
           </label>
         </div>
@@ -275,16 +276,14 @@ export const CasesView: React.FC = () => {
         {/* Roulette Reel Viewport */}
         <div
           ref={viewportRef}
-          className="relative w-full overflow-hidden rounded-xl bg-[#0B0F17] border border-white/[0.08] py-5"
+          className="relative w-full overflow-hidden rounded-xl bg-[#050812] border border-blue-500/20 py-5"
         >
-          {/* Center selector laser */}
-          <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-0.5 bg-amber-400 z-20 pointer-events-none shadow-[0_0_12px_rgba(251,191,36,0.9)]" />
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3 h-2 bg-amber-400 z-20 rounded-b-sm pointer-events-none" />
-          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-3 h-2 bg-amber-400 z-20 rounded-t-sm pointer-events-none" />
+          <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-0.5 bg-blue-400 z-20 pointer-events-none shadow-[0_0_12px_rgba(96,165,250,0.95)]" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3 h-2 bg-blue-400 z-20 rounded-b-sm pointer-events-none" />
+          <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-3 h-2 bg-blue-400 z-20 rounded-t-sm pointer-events-none" />
 
-          {/* Edge fades */}
-          <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#0B0F17] to-transparent z-10 pointer-events-none" />
-          <div className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#0B0F17] to-transparent z-10 pointer-events-none" />
+          <div className="absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#050812] to-transparent z-10 pointer-events-none" />
+          <div className="absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-[#050812] to-transparent z-10 pointer-events-none" />
 
           <div
             className="flex items-stretch px-4"
@@ -309,10 +308,10 @@ export const CasesView: React.FC = () => {
                       st.isRainbow
                         ? 'rainbow-border-wrap'
                         : `border-2 ${st.borderClass}`
-                    } bg-[#131924]`}
+                    } bg-[#0B1325]`}
                   >
-                    <div className="bg-[#131924] rounded-[10px] overflow-hidden h-full flex flex-col">
-                      <div className="aspect-[4/3] w-full bg-[#0B0F17]">
+                    <div className="bg-[#0B1325] rounded-[10px] overflow-hidden h-full flex flex-col">
+                      <div className="aspect-[4/3] w-full bg-[#050812]">
                         <img
                           src={item.image}
                           alt={item.title}
@@ -340,37 +339,37 @@ export const CasesView: React.FC = () => {
 
         {/* Action & Drop Reveal */}
         {pendingDrop ? (
-          <div className="bg-[#182030] border border-amber-400/30 rounded-xl p-5 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="bg-gradient-to-r from-[#0F1B38] to-[#0A1328] border border-blue-400/35 rounded-xl p-5 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-4">
               <div className="w-24 shrink-0">
                 <ItemCard
-                  title={pendingDrop.title}
-                  image={pendingDrop.image}
-                  rarity={pendingDrop.rarity}
-                  price={pendingDrop.price}
+                  title={pendingDrop.item.title}
+                  image={pendingDrop.item.image}
+                  rarity={pendingDrop.item.rarity}
+                  price={pendingDrop.item.price}
                   compact
                 />
               </div>
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400">
+                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-300">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>Ваш дроп из кейса</span>
+                  <span>Ваш дроп добавлен в инвентарь</span>
                 </div>
                 <h3
                   className={`font-display text-xl font-bold ${
-                    RARITY_STYLES[pendingDrop.rarity].textClass
+                    RARITY_STYLES[pendingDrop.item.rarity].textClass
                   }`}
                 >
-                  {pendingDrop.title}
+                  {pendingDrop.item.title}
                 </h3>
                 <p className="text-sm text-slate-400">
                   Редкость:{' '}
-                  <span className={RARITY_STYLES[pendingDrop.rarity].textClass}>
-                    {pendingDrop.rarity}
+                  <span className={RARITY_STYLES[pendingDrop.item.rarity].textClass}>
+                    {pendingDrop.item.rarity}
                   </span>{' '}
                   · Стоимость:{' '}
                   <span className="font-mono-num text-amber-400 font-semibold">
-                    {pendingDrop.price.toLocaleString('ru-RU')} 🪙
+                    {pendingDrop.item.price.toLocaleString('ru-RU')} 🪙
                   </span>
                 </p>
               </div>
@@ -382,12 +381,12 @@ export const CasesView: React.FC = () => {
                 onClick={handleSellDrop}
                 className="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition-colors cursor-pointer whitespace-nowrap"
               >
-                Продать за {pendingDrop.price.toLocaleString('ru-RU')} 🪙
+                Продать за {pendingDrop.item.price.toLocaleString('ru-RU')} 🪙
               </button>
               <button
                 type="button"
                 onClick={handleKeepDrop}
-                className="px-5 py-2.5 rounded-lg bg-[#242f42] hover:bg-[#2d3a52] text-white border border-white/10 font-semibold text-sm transition-colors cursor-pointer whitespace-nowrap"
+                className="px-5 py-2.5 rounded-lg bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-cyan-500 text-white font-semibold text-sm transition-all cursor-pointer whitespace-nowrap"
               >
                 Оставить в инвентаре
               </button>
@@ -398,7 +397,7 @@ export const CasesView: React.FC = () => {
             <div className="text-sm">
               {errorMsg && <span className="text-red-400 font-medium">{errorMsg}</span>}
               {!errorMsg && statusNotice && (
-                <span className="text-emerald-400 font-medium">{statusNotice}</span>
+                <span className="text-cyan-300 font-medium">{statusNotice}</span>
               )}
               {!errorMsg && !statusNotice && (
                 <span className="text-slate-400">
@@ -414,7 +413,7 @@ export const CasesView: React.FC = () => {
               type="button"
               disabled={isSpinning || profile.coins < selectedCase.price}
               onClick={handleOpenCase}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 font-bold text-sm sm:text-base transition-colors cursor-pointer whitespace-nowrap"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-lg bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-cyan-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-bold text-sm sm:text-base transition-all cursor-pointer whitespace-nowrap shadow-[0_0_24px_-6px_rgba(59,130,246,0.6)]"
             >
               {isSpinning ? (
                 <span>Открываем кейс...</span>
@@ -424,7 +423,7 @@ export const CasesView: React.FC = () => {
                   <span>
                     Открыть кейс за {selectedCase.price.toLocaleString('ru-RU')}
                   </span>
-                  <Coins className="w-4 h-4" />
+                  <Coins className="w-4 h-4 text-amber-300" />
                 </>
               )}
             </button>

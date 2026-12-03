@@ -64,7 +64,6 @@ export const UpgradeView: React.FC = () => {
     }
 
     const winArcDeg = (res.chance / 100) * 360;
-    // Land strictly inside [4, winArcDeg - 4] if won, else inside [winArcDeg + 4, 356]
     const targetDeg = res.won
       ? 4 + Math.random() * Math.max(4, winArcDeg - 8)
       : winArcDeg + 4 + Math.random() * Math.max(4, 356 - winArcDeg - 8);
@@ -100,9 +99,9 @@ export const UpgradeView: React.FC = () => {
 
   return (
     <section className="space-y-6">
-      <div className="border-b border-white/[0.08] pb-5">
+      <div className="border-b border-blue-500/20 pb-5">
         <h1 className="font-display text-3xl font-extrabold text-white">
-          Upgraded
+          Апгрейд
         </h1>
         <p className="text-sm text-slate-400 mt-1">
           Выберите персонажа из инвентаря и более дорогую цель. Чем ближе цена, тем выше шанс успешной прокачки (до 80%).
@@ -110,7 +109,7 @@ export const UpgradeView: React.FC = () => {
       </div>
 
       {/* Center Roulette Wheel + Controls */}
-      <div className="bg-[#131924] border border-white/[0.08] rounded-xl p-6 grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+      <div className="bg-gradient-to-br from-[#0D172E] to-[#070C17] border border-blue-500/20 rounded-xl p-6 grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
         {/* Source Preview */}
         <div className="space-y-2">
           <div className="text-xs font-medium text-slate-400">Ваш предмет</div>
@@ -125,7 +124,7 @@ export const UpgradeView: React.FC = () => {
               />
             </div>
           ) : (
-            <div className="h-44 rounded-xl border border-dashed border-white/15 bg-[#0B0F17] flex items-center justify-center p-4 text-center text-xs text-slate-500">
+            <div className="h-44 rounded-xl border border-dashed border-blue-400/25 bg-[#050812] flex items-center justify-center p-4 text-center text-xs text-slate-500">
               Выберите предмет из вашего инвентаря ниже
             </div>
           )}
@@ -134,16 +133,13 @@ export const UpgradeView: React.FC = () => {
         {/* Wheel */}
         <div className="flex flex-col items-center justify-center space-y-5">
           <div className="relative w-52 h-52 flex items-center justify-center">
-            <svg
-              viewBox="0 0 200 200"
-              className="w-full h-full -rotate-90"
-            >
+            <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90">
               <circle
                 cx="100"
                 cy="100"
                 r={radius}
                 fill="none"
-                stroke="#1E293B"
+                stroke="#0F1C36"
                 strokeWidth="16"
               />
               {chance > 0 && (
@@ -152,7 +148,7 @@ export const UpgradeView: React.FC = () => {
                   cy="100"
                   r={radius}
                   fill="none"
-                  stroke="#22C55E"
+                  stroke="#3B82F6"
                   strokeWidth="16"
                   strokeDasharray={`${winStroke} ${circumference}`}
                   strokeLinecap="butt"
@@ -160,7 +156,6 @@ export const UpgradeView: React.FC = () => {
               )}
             </svg>
 
-            {/* Rotating Needle */}
             <div
               className="absolute inset-0 flex items-start justify-center pointer-events-none"
               style={{
@@ -170,7 +165,7 @@ export const UpgradeView: React.FC = () => {
                   : 'none',
               }}
             >
-              <div className="w-1 h-9 bg-amber-400 rounded-full mt-1 shadow-[0_0_10px_rgba(251,191,36,0.9)]" />
+              <div className="w-1 h-9 bg-cyan-400 rounded-full mt-1 shadow-[0_0_10px_rgba(34,211,238,0.95)]" />
             </div>
 
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
@@ -185,7 +180,7 @@ export const UpgradeView: React.FC = () => {
             type="button"
             disabled={!selectedSource || !selectedTarget || isSpinning}
             onClick={handleUpgrade}
-            className="w-full max-w-xs inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer whitespace-nowrap"
+            className="w-full max-w-xs inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-cyan-500 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-bold text-sm transition-all cursor-pointer whitespace-nowrap shadow-[0_0_20px_-6px_rgba(59,130,246,0.6)]"
           >
             <RotateCw className={`w-4 h-4 ${isSpinning ? 'animate-spin' : ''}`} />
             <span>{isSpinning ? 'Прокачка...' : 'Прокачать предмет'}</span>
@@ -219,7 +214,7 @@ export const UpgradeView: React.FC = () => {
                 compact
               />
             ) : (
-              <div className="h-44 rounded-xl border border-dashed border-white/15 bg-[#0B0F17] flex items-center justify-center p-4 text-center text-xs text-slate-500">
+              <div className="h-44 rounded-xl border border-dashed border-blue-400/25 bg-[#050812] flex items-center justify-center p-4 text-center text-xs text-slate-500">
                 Выберите желаемую цель справа внизу
               </div>
             )}
@@ -229,8 +224,7 @@ export const UpgradeView: React.FC = () => {
 
       {/* Dual Selection Lists */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Inventory Source Picker */}
-        <div className="bg-[#131924] border border-white/[0.08] rounded-xl p-5 space-y-4">
+        <div className="bg-gradient-to-br from-[#0D172E] to-[#070C17] border border-blue-500/20 rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-lg font-bold text-white">
               1. Ваш инвентарь ({inventory.length})
@@ -273,12 +267,11 @@ export const UpgradeView: React.FC = () => {
           )}
         </div>
 
-        {/* Target Picker */}
-        <div className="bg-[#131924] border border-white/[0.08] rounded-xl p-5 space-y-4">
+        <div className="bg-gradient-to-br from-[#0D172E] to-[#070C17] border border-blue-500/20 rounded-xl p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-lg font-bold text-white flex items-center gap-1.5">
               <span>2. Выберите цель</span>
-              <ArrowUpRight className="w-4 h-4 text-amber-400" />
+              <ArrowUpRight className="w-4 h-4 text-blue-400" />
             </h2>
             <div className="flex items-center gap-1.5">
               {[null, 1.5, 2, 3, 5, 10].map((m) => (
@@ -288,8 +281,8 @@ export const UpgradeView: React.FC = () => {
                   onClick={() => setMultFilter(m)}
                   className={`px-2.5 py-1 rounded text-xs font-mono-num font-semibold cursor-pointer ${
                     multFilter === m
-                      ? 'bg-amber-500 text-slate-950'
-                      : 'bg-[#1C2434] text-slate-300 hover:text-white'
+                      ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white'
+                      : 'bg-[#0E1A33] text-slate-300 hover:text-white'
                   }`}
                 >
                   {m === null ? 'Все' : `${m}x`}

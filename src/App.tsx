@@ -23,7 +23,7 @@ function MainLayout() {
   const [accountOpen, setAccountOpen] = useState(false);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0F17] text-slate-100">
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#04060C] via-[#071024] to-[#0A1938] text-slate-100">
       <Header
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -45,8 +45,8 @@ function MainLayout() {
         )}
       </main>
 
-      <footer className="border-t border-white/[0.06] py-6 px-4 sm:px-6 text-center text-xs text-slate-500">
-        CASEVAULT · Онлайн-симулятор кейсов · Кейсы, Upgraded, Rush, Контракт и Лидерборд
+      <footer className="border-t border-blue-500/15 py-6 px-4 sm:px-6 text-center text-xs text-slate-400">
+        ТИПЫ · Онлайн-симулятор кейсов · Кейсы, Апгрейд, Раш, Контракт и Лидерборд
       </footer>
 
       <InventoryModal

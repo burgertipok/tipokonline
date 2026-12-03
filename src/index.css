@@ -3,7 +3,8 @@
 @layer base {
   body {
     font-family: 'Manrope', system-ui, -apple-system, sans-serif;
-    background-color: #0b0f17;
+    background: linear-gradient(180deg, #04060c 0%, #071024 55%, #091836 100%);
+    background-attachment: fixed;
     color: #f1f5f9;
   }
 
@@ -76,14 +77,14 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b0f17;
+  background: #050914;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #232d3f;
+  background: #172747;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #233b6b;
 }

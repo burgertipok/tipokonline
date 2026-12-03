@@ -57,6 +57,9 @@ export interface PlayerProfile {
   coins: number;
   casesOpened: number;
   lastBonusAt: number;
+  bestItemTitle?: string;
+  bestItemRarity?: Rarity;
+  bestItemPrice?: number;
 }
 
 export interface LeaderboardPlayer {
@@ -66,6 +69,7 @@ export interface LeaderboardPlayer {
   casesOpened: number;
   bestItemTitle?: string;
   bestItemRarity?: Rarity;
+  bestItemPrice?: number;
   updatedAtMs: number;
 }
 

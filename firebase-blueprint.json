@@ -25,6 +25,17 @@
         "lastBonusAt": {
           "type": "number"
         },
+        "bestItemTitle": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "bestItemRarity": {
+          "type": "string",
+          "enum": ["обычный", "необычный", "крутой", "лтн", "хайлайт из яиц", "TRUE TIP"]
+        },
+        "bestItemPrice": {
+          "type": "number"
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -115,6 +126,9 @@
         "bestItemRarity": {
           "type": "string",
           "enum": ["обычный", "необычный", "крутой", "лтн", "хайлайт из яиц", "TRUE TIP"]
+        },
+        "bestItemPrice": {
+          "type": "number"
         },
         "updatedAt": {
           "type": "string",

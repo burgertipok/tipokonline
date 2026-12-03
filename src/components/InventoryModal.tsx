@@ -42,9 +42,9 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#131924] border border-white/10 rounded-xl w-full max-w-5xl max-h-[88vh] flex flex-col overflow-hidden">
-        <div className="px-6 py-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-gradient-to-br from-[#0D172E] to-[#060B17] border border-blue-500/25 rounded-xl w-full max-w-5xl max-h-[88vh] flex flex-col overflow-hidden">
+        <div className="px-6 py-4 border-b border-blue-500/20 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-xl font-bold text-white">
               Инвентарь персонажей ({inventory.length})
@@ -74,7 +74,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Закрыть инвентарь"
-              className="p-2 rounded-lg bg-[#1C2434] hover:bg-[#242f42] text-slate-300 cursor-pointer"
+              className="p-2 rounded-lg bg-[#0E1A33] hover:bg-[#16284D] text-slate-300 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -82,14 +82,14 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
         </div>
 
         {/* Rarity Filters */}
-        <div className="px-6 py-3 border-b border-white/[0.06] flex items-center gap-2 overflow-x-auto">
+        <div className="px-6 py-3 border-b border-blue-500/15 flex items-center gap-2 overflow-x-auto">
           <button
             type="button"
             onClick={() => setRarityFilter('all')}
             className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer ${
               rarityFilter === 'all'
-                ? 'bg-amber-500 text-slate-950 font-semibold'
-                : 'bg-[#1C2434] text-slate-300 hover:text-white'
+                ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white font-semibold'
+                : 'bg-[#0E1A33] text-slate-300 hover:text-white'
             }`}
           >
             Все ({inventory.length})
@@ -104,8 +104,8 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                 onClick={() => setRarityFilter(r)}
                 className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer transition-colors ${
                   rarityFilter === r
-                    ? 'bg-[#2a3548] ring-1 ring-amber-400'
-                    : 'bg-[#1C2434] hover:bg-[#242f42]'
+                    ? 'bg-[#142547] ring-1 ring-blue-400'
+                    : 'bg-[#0E1A33] hover:bg-[#142547]'
                 }`}
               >
                 <span className={st.textClass}>{st.label}</span>{' '}
@@ -128,7 +128,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                   onClose();
                   onNavigateTab('cases');
                 }}
-                className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-cyan-500 text-white font-semibold text-sm cursor-pointer"
               >
                 Открыть кейсы
               </button>
@@ -163,9 +163,9 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                             onClose();
                             onNavigateTab('upgrade');
                           }}
-                          className="py-1 rounded bg-[#1C2434] hover:bg-[#242f42] text-slate-300 text-[11px] font-medium cursor-pointer"
+                          className="py-1 rounded bg-[#0E1A33] hover:bg-[#16284D] text-slate-300 text-[11px] font-medium cursor-pointer"
                         >
-                          Upgraded
+                          Апгрейд
                         </button>
                         <button
                           type="button"
@@ -174,7 +174,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
                             onClose();
                             onNavigateTab('contract');
                           }}
-                          className="py-1 rounded bg-[#1C2434] hover:bg-[#242f42] text-slate-300 text-[11px] font-medium cursor-pointer"
+                          className="py-1 rounded bg-[#0E1A33] hover:bg-[#16284D] text-slate-300 text-[11px] font-medium cursor-pointer"
                         >
                           Контракт
                         </button>

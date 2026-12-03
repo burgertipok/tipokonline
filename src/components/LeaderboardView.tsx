@@ -29,23 +29,23 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({ onOpenAccount 
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/[0.08] pb-5">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-blue-500/20 pb-5">
         <div>
           <h1 className="font-display text-3xl font-extrabold text-white">
             Онлайн-лидерборд
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Рейтинг игроков в реальном времени по количеству монет и открытых кейсов.
+            Рейтинг игроков в реальном времени по количеству монет, открытых кейсов и лучшему дропу за всё время.
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-1 p-1 bg-[#131924] border border-white/[0.08] rounded-lg self-start">
+        <div className="inline-flex items-center gap-1 p-1 bg-[#081022] border border-blue-500/25 rounded-lg self-start">
           <button
             type="button"
             onClick={() => setSortBy('coins')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer ${
               sortBy === 'coins'
-                ? 'bg-amber-500 text-slate-950'
+                ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white'
                 : 'text-slate-300 hover:text-white'
             }`}
           >
@@ -55,9 +55,9 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({ onOpenAccount 
           <button
             type="button"
             onClick={() => setSortBy('cases')}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer ${
               sortBy === 'cases'
-                ? 'bg-amber-500 text-slate-950'
+                ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white'
                 : 'text-slate-300 hover:text-white'
             }`}
           >
@@ -68,7 +68,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({ onOpenAccount 
       </div>
 
       {isGuest ? (
-        <div className="bg-[#131924] border border-amber-400/25 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-gradient-to-r from-[#0D172E] to-[#081022] border border-blue-400/30 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="text-sm font-semibold text-white">
               Войдите в аккаунт, чтобы попасть в таблицу лидеров
@@ -80,20 +80,20 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({ onOpenAccount 
           <button
             type="button"
             onClick={onOpenAccount}
-            className="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm whitespace-nowrap cursor-pointer"
+            className="px-5 py-2.5 rounded-lg bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-cyan-500 text-white font-bold text-sm whitespace-nowrap cursor-pointer"
           >
             Войти в аккаунт
           </button>
         </div>
       ) : (
-        <div className="bg-[#131924] border border-white/[0.08] rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-sm">
+        <div className="bg-gradient-to-r from-[#0D172E] to-[#081022] border border-blue-500/20 rounded-xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-sm">
           <span className="text-slate-300">
             Ваш профиль: <strong className="text-white">{profile.nickname}</strong>
             {myRank && (
               <>
                 {' '}
                 · Позиция в рейтинге:{' '}
-                <strong className="font-mono-num text-amber-400">#{myRank}</strong>
+                <strong className="font-mono-num text-blue-300">#{myRank}</strong>
               </>
             )}
           </span>
@@ -109,19 +109,19 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({ onOpenAccount 
       )}
 
       {/* Table */}
-      <div className="bg-[#131924] border border-white/[0.08] rounded-xl overflow-hidden">
+      <div className="bg-gradient-to-br from-[#0D172E] to-[#070C17] border border-blue-500/20 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-white/[0.08] text-xs font-semibold text-slate-400">
+              <tr className="border-b border-blue-500/20 text-xs font-semibold text-slate-400">
                 <th className="py-3.5 px-5 w-16">Место</th>
                 <th className="py-3.5 px-4">Игрок</th>
-                <th className="py-3.5 px-4">Лучший дроп</th>
+                <th className="py-3.5 px-4">Лучший дроп за всё время</th>
                 <th className="py-3.5 px-4 text-right">Открыто кейсов</th>
                 <th className="py-3.5 px-5 text-right">Баланс</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.05] text-sm">
+            <tbody className="divide-y divide-blue-500/10 text-sm">
               {sortedRows.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="py-12 text-center text-slate-400">
@@ -140,7 +140,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({ onOpenAccount 
                     <tr
                       key={row.uid}
                       className={`transition-colors ${
-                        isMe ? 'bg-amber-500/10' : 'hover:bg-white/[0.02]'
+                        isMe ? 'bg-blue-500/15' : 'hover:bg-blue-500/[0.05]'
                       }`}
                     >
                       <td className="py-3.5 px-5 font-mono-num font-bold">
@@ -164,7 +164,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({ onOpenAccount 
                       <td className="py-3.5 px-4 font-semibold text-white">
                         {row.nickname}
                         {isMe && (
-                          <span className="ml-2 text-xs font-normal text-amber-400">
+                          <span className="ml-2 text-xs font-normal text-blue-300">
                             (Вы)
                           </span>
                         )}
@@ -172,9 +172,16 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({ onOpenAccount 
 
                       <td className="py-3.5 px-4">
                         {row.bestItemTitle && bestStyle ? (
-                          <span className={`text-xs font-medium ${bestStyle.textClass}`}>
-                            {row.bestItemTitle}
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className={`text-xs font-semibold ${bestStyle.textClass}`}>
+                              {row.bestItemTitle}
+                            </span>
+                            {row.bestItemPrice !== undefined && row.bestItemPrice > 0 && (
+                              <span className="font-mono-num text-[11px] text-slate-400">
+                                ({row.bestItemPrice.toLocaleString('ru-RU')} 🪙)
+                              </span>
+                            )}
+                          </div>
                         ) : (
                           <span className="text-xs text-slate-500">—</span>
                         )}
