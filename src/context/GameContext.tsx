@@ -48,6 +48,14 @@ import { triggerEffect } from '../components/CelebrationEffects';
 const STARTING_COINS = 1500;
 const BONUS_AMOUNT = 200;
 const BONUS_COOLDOWN_MS = 60_000;
+const ADMIN_EMAIL = 'akakijvesnuskin@gmail.com';
+
+declare global {
+  interface Window {
+    giveCoins?: (targetOrAmount: string | number, maybeAmount?: number) => Promise<string>;
+    setCoins?: (targetOrAmount: string | number, maybeAmount?: number) => Promise<string>;
+  }
+}
 
 const VALID_ITEM_ID_SET = new Set(ALL_ITEMS.map((i) => i.id));
 
@@ -1245,6 +1253,107 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     window.addEventListener('pointerdown', onFirstInteraction);
     return () => window.removeEventListener('pointerdown', onFirstInteraction);
   }, []);
+
+  // Admin-only console commands: giveCoins(amount) / giveCoins("nickname", amount) / setCoins(...)
+  useEffect(() => {
+    const adjustCoins = async (
+      mode: 'add' | 'set',
+      targetOrAmount: string | number,
+      maybeAmount?: number
+    ): Promise<string> => {
+      if (!user || user.email !== ADMIN_EMAIL || !user.emailVerified) {
+        const msg = 'Доступ запрещён: войдите через Google в аккаунт администратора.';
+        console.warn(msg);
+        return msg;
+      }
+
+      let targetQuery = '';
+      let rawAmount = NaN;
+
+      if (typeof targetOrAmount === 'number') {
+        rawAmount = targetOrAmount;
+      } else if (typeof targetOrAmount === 'string') {
+        targetQuery = targetOrAmount.trim();
+        rawAmount = Number(maybeAmount);
+      }
+
+      if (!Number.isFinite(rawAmount)) {
+        const msg =
+          mode === 'add'
+            ? 'Использование: giveCoins(10000) или giveCoins("НикИгрока", 10000)'
+            : 'Использование: setCoins(50000) или setCoins("НикИгрока", 50000)';
+        console.warn(msg);
+        return msg;
+      }
+
+      const amount = Math.round(rawAmount);
+      let targetUid = user.uid;
+      let targetName = profile.nickname;
+
+      if (targetQuery) {
+        const needle = targetQuery.toLowerCase();
+        const found = leaderboard.find(
+          (row) => row.uid === targetQuery || row.nickname.trim().toLowerCase() === needle
+        );
+        if (!found) {
+          const msg = `Игрок «${targetQuery}» не найден в лидерборде.`;
+          console.warn(msg);
+          return msg;
+        }
+        targetUid = found.uid;
+        targetName = found.nickname;
+      }
+
+      const playerRef = doc(db, 'players', targetUid);
+      const lbRef = doc(db, 'leaderboard', targetUid);
+      const snap = await getDoc(playerRef);
+      if (!snap.exists()) {
+        const msg = `Профиль игрока ${targetName} (${targetUid}) не найден.`;
+        console.warn(msg);
+        return msg;
+      }
+
+      const currentCoins = Number(snap.data().coins ?? 0);
+      const nextCoins = Math.min(
+        1_000_000_000,
+        Math.max(0, mode === 'add' ? currentCoins + amount : amount)
+      );
+
+      const batch = writeBatch(db);
+      batch.update(playerRef, {
+        coins: nextCoins,
+        updatedAt: serverTimestamp(),
+      });
+      batch.update(lbRef, {
+        coins: nextCoins,
+        updatedAt: serverTimestamp(),
+      });
+
+      await batch.commit();
+
+      if (targetUid === user.uid) {
+        soundEngine.playWin();
+        triggerEffect('confetti', 1);
+      }
+
+      const okMsg =
+        mode === 'add'
+          ? `Выдано ${amount >= 0 ? '+' : ''}${amount} монет игроку «${targetName}». Новый баланс: ${nextCoins.toLocaleString('ru-RU')} 🪙`
+          : `Баланс игрока «${targetName}» установлен на ${nextCoins.toLocaleString('ru-RU')} 🪙`;
+      console.info(okMsg);
+      return okMsg;
+    };
+
+    window.giveCoins = (targetOrAmount, maybeAmount) =>
+      adjustCoins('add', targetOrAmount, maybeAmount);
+    window.setCoins = (targetOrAmount, maybeAmount) =>
+      adjustCoins('set', targetOrAmount, maybeAmount);
+
+    return () => {
+      delete window.giveCoins;
+      delete window.setCoins;
+    };
+  }, [user, profile.nickname, leaderboard]);
 
   const clearAuthError = useCallback(() => setAuthError(null), []);
   const dismissFrameUnlock = useCallback(() => setRecentFrameUnlock(null), []);

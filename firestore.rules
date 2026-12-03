@@ -30,6 +30,13 @@ service cloud.firestore {
       return isVerifiedUser() && request.auth.uid == userId;
     }
 
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'akakijvesnuskin@gmail.com'
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
     function isValidRarity(rarity) {
       return rarity in ['обычный', 'необычный', 'крутой', 'лтн', 'хайлайт из яиц', 'TRUE TIP'];
     }
@@ -70,7 +77,6 @@ service cloud.firestore {
         ])
         && data.uid is string
         && data.uid == playerId
-        && data.uid == request.auth.uid
         && isValidId(data.uid)
         && data.nickname is string
         && data.nickname.size() >= 2
@@ -132,7 +138,6 @@ service cloud.firestore {
         ])
         && data.uid is string
         && data.uid == playerId
-        && data.uid == request.auth.uid
         && isValidId(data.uid)
         && data.nickname is string
         && data.nickname.size() >= 2
@@ -155,31 +160,34 @@ service cloud.firestore {
     }
 
     match /players/{playerId} {
-      allow get: if isValidId(playerId) && isOwner(playerId);
-      allow list: if isSignedIn() && isVerifiedUser() && resource.data.uid == request.auth.uid;
+      allow get: if isValidId(playerId) && (isOwner(playerId) || isAdmin());
+      allow list: if isSignedIn() && isVerifiedUser() && (resource.data.uid == request.auth.uid || isAdmin());
       allow create: if isValidId(playerId)
         && isOwner(playerId)
         && isValidPlayerProfile(incoming(), playerId)
+        && incoming().uid == request.auth.uid
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
       allow update: if isValidId(playerId)
-        && isOwner(playerId)
         && isValidPlayerProfile(incoming(), playerId)
         && incoming().uid == existing().uid
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly([
-          'nickname',
-          'coins',
-          'casesOpened',
-          'lastBonusAt',
-          'bestItemTitle',
-          'bestItemRarity',
-          'bestItemPrice',
-          'collectedItemIds',
-          'activeFrame',
-          'updatedAt'
-        ]);
+        && (
+          (isOwner(playerId) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'nickname',
+            'coins',
+            'casesOpened',
+            'lastBonusAt',
+            'bestItemTitle',
+            'bestItemRarity',
+            'bestItemPrice',
+            'collectedItemIds',
+            'activeFrame',
+            'updatedAt'
+          ]))
+          || (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'updatedAt']))
+        );
       allow delete: if false;
 
       match /items/{itemDocId} {
@@ -205,22 +213,25 @@ service cloud.firestore {
       allow create: if isValidId(playerId)
         && isOwner(playerId)
         && isValidLeaderboardEntry(incoming(), playerId)
+        && incoming().uid == request.auth.uid
         && incoming().updatedAt == request.time;
       allow update: if isValidId(playerId)
-        && isOwner(playerId)
         && isValidLeaderboardEntry(incoming(), playerId)
         && incoming().uid == existing().uid
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly([
-          'nickname',
-          'coins',
-          'casesOpened',
-          'bestItemTitle',
-          'bestItemRarity',
-          'bestItemPrice',
-          'activeFrame',
-          'updatedAt'
-        ]);
+        && (
+          (isOwner(playerId) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'nickname',
+            'coins',
+            'casesOpened',
+            'bestItemTitle',
+            'bestItemRarity',
+            'bestItemPrice',
+            'activeFrame',
+            'updatedAt'
+          ]))
+          || (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['coins', 'updatedAt']))
+        );
       allow delete: if false;
     }
   }
