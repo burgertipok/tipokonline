@@ -1,0 +1,141 @@
+{
+  "entities": {
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Authenticated player account state synced across devices",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "coins": {
+          "type": "number"
+        },
+        "casesOpened": {
+          "type": "number"
+        },
+        "lastBonusAt": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "nickname", "coins", "casesOpened", "createdAt", "updatedAt"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "A dropped or crafted character item owned by a player",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "itemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "rarity": {
+          "type": "string",
+          "enum": ["обычный", "необычный", "крутой", "лтн", "хайлайт из яиц", "TRUE TIP"]
+        },
+        "price": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["case", "upgrade", "contract"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "itemId", "title", "image", "rarity", "price", "source", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII player stats displayed on the online leaderboard",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24
+        },
+        "coins": {
+          "type": "number"
+        },
+        "casesOpened": {
+          "type": "number"
+        },
+        "bestItemTitle": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "bestItemRarity": {
+          "type": "string",
+          "enum": ["обычный", "необычный", "крутой", "лтн", "хайлайт из яиц", "TRUE TIP"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "nickname", "coins", "casesOpened", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/players/{playerId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Private player account state owned exclusively by playerId"
+    },
+    "/players/{playerId}/items/{itemDocId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Player inventory items subcollection"
+    },
+    "/leaderboard/{playerId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public leaderboard entries sorted by coins or casesOpened"
+    }
+  }
+}

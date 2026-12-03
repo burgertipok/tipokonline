@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+    background-color: #0b0f17;
+    color: #f1f5f9;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Rubik', 'Manrope', sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes rainbowShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.rainbow-text {
+  background: linear-gradient(
+    90deg,
+    #ff4d4d,
+    #ffb84d,
+    #f9f871,
+    #4ade80,
+    #38bdf8,
+    #a855f7,
+    #ec4899,
+    #ff4d4d
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rainbowShift 3.5s linear infinite;
+}
+
+.rainbow-border-wrap {
+  position: relative;
+  background: linear-gradient(
+    120deg,
+    #ff4d4d,
+    #ffb84d,
+    #4ade80,
+    #38bdf8,
+    #a855f7,
+    #ec4899,
+    #ff4d4d
+  );
+  background-size: 250% 250%;
+  animation: rainbowShift 3.5s linear infinite;
+  padding: 2px;
+}
+
+.rainbow-glow {
+  box-shadow: 0 0 24px -4px rgba(168, 85, 247, 0.45), 0 0 14px -4px rgba(56, 189, 248, 0.35);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b0f17;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #232d3f;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}

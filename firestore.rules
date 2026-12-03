@@ -1,0 +1,159 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidRarity(rarity) {
+      return rarity in ['обычный', 'необычный', 'крутой', 'лтн', 'хайлайт из яиц', 'TRUE TIP'];
+    }
+
+    function isValidPlayerProfile(data, playerId) {
+      return data.keys().hasAll(['uid', 'nickname', 'coins', 'casesOpened', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'nickname', 'coins', 'casesOpened', 'lastBonusAt', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid == playerId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.nickname is string
+        && data.nickname.size() >= 2
+        && data.nickname.size() <= 24
+        && data.coins is number
+        && data.coins >= 0
+        && data.coins <= 1000000000
+        && data.casesOpened is number
+        && data.casesOpened >= 0
+        && data.casesOpened <= 10000000
+        && (!data.keys().hasAny(['lastBonusAt']) || (data.lastBonusAt is number && data.lastBonusAt >= 0))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInventoryItem(data, playerId, itemDocId) {
+      return data.keys().hasAll(['id', 'ownerId', 'itemId', 'title', 'image', 'rarity', 'price', 'source', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'itemId', 'title', 'image', 'rarity', 'price', 'source', 'createdAt'])
+        && data.id is string
+        && data.id == itemDocId
+        && isValidId(data.id)
+        && data.ownerId is string
+        && data.ownerId == playerId
+        && data.ownerId == request.auth.uid
+        && data.itemId is string
+        && data.itemId.size() >= 1
+        && data.itemId.size() <= 64
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 80
+        && data.image is string
+        && data.image.size() >= 1
+        && data.image.size() <= 256
+        && isValidRarity(data.rarity)
+        && data.price is number
+        && data.price >= 1
+        && data.price <= 100000000
+        && data.source in ['case', 'upgrade', 'contract']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data, playerId) {
+      return data.keys().hasAll(['uid', 'nickname', 'coins', 'casesOpened', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'nickname', 'coins', 'casesOpened', 'bestItemTitle', 'bestItemRarity', 'updatedAt'])
+        && data.uid is string
+        && data.uid == playerId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.nickname is string
+        && data.nickname.size() >= 2
+        && data.nickname.size() <= 24
+        && data.coins is number
+        && data.coins >= 0
+        && data.coins <= 1000000000
+        && data.casesOpened is number
+        && data.casesOpened >= 0
+        && data.casesOpened <= 10000000
+        && (!data.keys().hasAny(['bestItemTitle']) || (data.bestItemTitle is string && data.bestItemTitle.size() <= 80))
+        && (!data.keys().hasAny(['bestItemRarity']) || isValidRarity(data.bestItemRarity))
+        && data.updatedAt is timestamp;
+    }
+
+    match /test/connection {
+      allow get: if true;
+    }
+
+    match /players/{playerId} {
+      allow get: if isValidId(playerId) && isOwner(playerId);
+      allow list: if isSignedIn() && isVerifiedUser() && resource.data.uid == request.auth.uid;
+      allow create: if isValidId(playerId)
+        && isOwner(playerId)
+        && isValidPlayerProfile(incoming(), playerId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(playerId)
+        && isOwner(playerId)
+        && isValidPlayerProfile(incoming(), playerId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'coins', 'casesOpened', 'lastBonusAt', 'updatedAt']);
+      allow delete: if false;
+
+      match /items/{itemDocId} {
+        allow get: if isValidId(playerId) && isValidId(itemDocId) && isOwner(playerId);
+        allow list: if isValidId(playerId) && isOwner(playerId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(playerId)
+          && isValidId(itemDocId)
+          && isOwner(playerId)
+          && isValidInventoryItem(incoming(), playerId, itemDocId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/players/$(playerId));
+        allow update: if false;
+        allow delete: if isValidId(playerId)
+          && isValidId(itemDocId)
+          && isOwner(playerId)
+          && exists(/databases/$(database)/documents/players/$(playerId));
+      }
+    }
+
+    match /leaderboard/{playerId} {
+      allow get: if isValidId(playerId);
+      allow list: if true;
+      allow create: if isValidId(playerId)
+        && isOwner(playerId)
+        && isValidLeaderboardEntry(incoming(), playerId)
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(playerId)
+        && isOwner(playerId)
+        && isValidLeaderboardEntry(incoming(), playerId)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'coins', 'casesOpened', 'bestItemTitle', 'bestItemRarity', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}
