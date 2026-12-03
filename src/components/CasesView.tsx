@@ -5,6 +5,7 @@ import { CaseDefinition, CaseItem, OwnedItem } from '../types/game';
 import { useGame } from '../context/GameContext';
 import { ItemCard } from './ItemCard';
 import { soundEngine } from '../audio/soundEngine';
+import { triggerEffect, triggerRarityEffect } from './CelebrationEffects';
 
 const CARD_WIDTH = 176;
 const CARD_GAP = 12;
@@ -83,6 +84,7 @@ export const CasesView: React.FC = () => {
     setTranslateX(0);
     setReelItems(strip);
     setIsSpinning(true);
+    triggerEffect('sparks', 1);
 
     const duration = fastMode ? 1200 : 4200;
 
@@ -93,6 +95,9 @@ export const CasesView: React.FC = () => {
       tickCount += 1;
       if (tickCount <= maxTicks) {
         soundEngine.playTick();
+        if (tickCount % 6 === 0) {
+          triggerEffect('sparks', 0.5);
+        }
       }
     }, fastMode ? 85 : 115);
 
@@ -113,7 +118,7 @@ export const CasesView: React.FC = () => {
         tickTimerRef.current = null;
       }
       soundEngine.playDropSound(winner.rarity);
-      // Save drop into inventory immediately so nothing is ever lost
+      triggerRarityEffect(winner.rarity);
       const savedOwned = await keepCaseDrop(winner, 'case');
       setIsSpinning(false);
       setPendingDrop({ item: winner, owned: savedOwned });
@@ -177,7 +182,7 @@ export const CasesView: React.FC = () => {
                   soundEngine.playClick();
                   setSelectedCase(c);
                 }}
-                className="group text-left bg-gradient-to-br from-[#0D172E] to-[#070C17] hover:from-[#12203F] hover:to-[#0A1224] border border-blue-500/20 hover:border-blue-400/60 rounded-xl overflow-hidden transition-all duration-200 cursor-pointer flex flex-col justify-between shadow-[0_12px_30px_-15px_rgba(30,64,175,0.45)]"
+                className="group text-left neon-panel hover:border-cyan-400/70 hover:shadow-[0_0_30px_-6px_rgba(34,211,238,0.65)] rounded-xl overflow-hidden transition-all duration-200 cursor-pointer flex flex-col justify-between"
               >
                 <div className="relative aspect-[16/10] w-full bg-[#050811] overflow-hidden">
                   <img
@@ -251,7 +256,7 @@ export const CasesView: React.FC = () => {
       </div>
 
       {/* Roulette Stage */}
-      <div className="bg-gradient-to-br from-[#0D172E] to-[#070C17] border border-blue-500/20 rounded-xl p-5 sm:p-6 space-y-6">
+      <div className="neon-panel-strong rounded-xl p-5 sm:p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
@@ -276,7 +281,7 @@ export const CasesView: React.FC = () => {
         {/* Roulette Reel Viewport */}
         <div
           ref={viewportRef}
-          className="relative w-full overflow-hidden rounded-xl bg-[#050812] border border-blue-500/20 py-5"
+          className="relative w-full overflow-hidden rounded-xl neon-subpanel py-5"
         >
           <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-0.5 bg-blue-400 z-20 pointer-events-none shadow-[0_0_12px_rgba(96,165,250,0.95)]" />
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3 h-2 bg-blue-400 z-20 rounded-b-sm pointer-events-none" />
@@ -339,7 +344,7 @@ export const CasesView: React.FC = () => {
 
         {/* Action & Drop Reveal */}
         {pendingDrop ? (
-          <div className="bg-gradient-to-r from-[#0F1B38] to-[#0A1328] border border-blue-400/35 rounded-xl p-5 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="neon-panel rounded-xl p-5 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-4">
               <div className="w-24 shrink-0">
                 <ItemCard

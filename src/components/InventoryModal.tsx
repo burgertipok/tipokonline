@@ -43,7 +43,7 @@ export const InventoryModal: React.FC<InventoryModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-gradient-to-br from-[#0D172E] to-[#060B17] border border-blue-500/25 rounded-xl w-full max-w-5xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div className="neon-panel-strong rounded-xl w-full max-w-5xl max-h-[88vh] flex flex-col overflow-hidden">
         <div className="px-6 py-4 border-b border-blue-500/20 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-xl font-bold text-white">

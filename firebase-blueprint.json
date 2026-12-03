@@ -36,6 +36,23 @@
         "bestItemPrice": {
           "type": "number"
         },
+        "collectedItemIds": {
+          "type": "array",
+          "description": "Unique catalog item IDs unlocked in the player's collection index"
+        },
+        "activeFrame": {
+          "type": "string",
+          "enum": [
+            "none",
+            "frame-dns-orange",
+            "frame-zoo-emerald",
+            "frame-countries-cobalt",
+            "frame-mc-diamond",
+            "frame-elite-gold",
+            "frame-true-rainbow"
+          ],
+          "maxLength": 32
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -129,6 +146,19 @@
         },
         "bestItemPrice": {
           "type": "number"
+        },
+        "activeFrame": {
+          "type": "string",
+          "enum": [
+            "none",
+            "frame-dns-orange",
+            "frame-zoo-emerald",
+            "frame-countries-cobalt",
+            "frame-mc-diamond",
+            "frame-elite-gold",
+            "frame-true-rainbow"
+          ],
+          "maxLength": 32
         },
         "updatedAt": {
           "type": "string",

@@ -2,6 +2,7 @@ import React from 'react';
 import { ActiveTab } from '../types/game';
 import { useGame } from '../context/GameContext';
 import { soundEngine } from '../audio/soundEngine';
+import { getFrameDef } from '../data/frames';
 
 interface HeaderProps {
   activeTab: ActiveTab;
@@ -14,6 +15,7 @@ const NAV_ITEMS: { id: ActiveTab; label: string }[] = [
   { id: 'upgrade', label: 'Апгрейд' },
   { id: 'rush', label: 'Раш' },
   { id: 'contract', label: 'Контракт' },
+  { id: 'index', label: 'Индекс' },
   { id: 'leaderboard', label: 'Лидерборд' },
 ];
 
@@ -23,9 +25,10 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenAccount,
 }) => {
   const { profile, isGuest } = useGame();
+  const activeFrame = !isGuest ? getFrameDef(profile.activeFrame) : null;
 
   return (
-    <header className="sticky top-0 z-30 bg-gradient-to-r from-[#040711]/95 via-[#081229]/95 to-[#060B18]/95 backdrop-blur-md border-b border-blue-500/20">
+    <header className="sticky top-0 z-30 bg-gradient-to-r from-[#040711]/95 via-[#08132c]/95 to-[#050a18]/95 backdrop-blur-md border-b border-cyan-400/25 neon-header-glow">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
         <button
           type="button"
@@ -33,14 +36,14 @@ export const Header: React.FC<HeaderProps> = ({
             soundEngine.playClick();
             onSelectTab('cases');
           }}
-          className="font-display text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-blue-100 to-blue-400 bg-clip-text text-transparent whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-400"
+          className="font-display text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-200 to-blue-400 bg-clip-text text-transparent whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-400"
         >
           ТИПЫ
         </button>
 
         <nav
           aria-label="Основная навигация"
-          className="flex items-center gap-4 sm:gap-7 overflow-x-auto no-scrollbar"
+          className="flex items-center gap-4 sm:gap-6 overflow-x-auto no-scrollbar"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
@@ -55,12 +58,12 @@ export const Header: React.FC<HeaderProps> = ({
                 className={`relative py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-400 ${
                   isActive
                     ? 'text-white'
-                    : 'text-slate-400 hover:text-blue-200'
+                    : 'text-slate-400 hover:text-cyan-200'
                 }`}
               >
                 {item.label}
                 {isActive && (
-                  <span className="absolute inset-x-0 -bottom-[1px] h-0.5 bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full" />
+                  <span className="absolute inset-x-0 -bottom-[1px] h-0.5 bg-gradient-to-r from-blue-500 to-cyan-400 rounded-full shadow-[0_0_10px_rgba(34,211,238,0.85)]" />
                 )}
               </button>
             );
@@ -74,9 +77,15 @@ export const Header: React.FC<HeaderProps> = ({
               soundEngine.playClick();
               onOpenAccount();
             }}
-            className="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-cyan-500 text-white shadow-[0_0_18px_-4px_rgba(59,130,246,0.6)] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-white"
+            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-white ${
+              activeFrame
+                ? `${activeFrame.boxClass}`
+                : 'bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-cyan-500 text-white shadow-[0_0_18px_-4px_rgba(59,130,246,0.6)]'
+            }`}
           >
-            {isGuest ? 'Войти в аккаунт' : profile.nickname}
+            <span className={activeFrame ? activeFrame.textClass : ''}>
+              {isGuest ? 'Войти в аккаунт' : profile.nickname}
+            </span>
           </button>
         </div>
       </div>

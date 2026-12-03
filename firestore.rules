@@ -34,9 +34,40 @@ service cloud.firestore {
       return rarity in ['обычный', 'необычный', 'крутой', 'лтн', 'хайлайт из яиц', 'TRUE TIP'];
     }
 
+    function isValidFrame(frame) {
+      return frame is string && frame.size() <= 32 && frame in [
+        'none',
+        'frame-dns-orange',
+        'frame-zoo-emerald',
+        'frame-countries-cobalt',
+        'frame-mc-diamond',
+        'frame-elite-gold',
+        'frame-true-rainbow'
+      ];
+    }
+
+    function isValidCollectedList(arr) {
+      return arr is list
+        && arr.size() <= 64
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= 64));
+    }
+
     function isValidPlayerProfile(data, playerId) {
       return data.keys().hasAll(['uid', 'nickname', 'coins', 'casesOpened', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['uid', 'nickname', 'coins', 'casesOpened', 'lastBonusAt', 'bestItemTitle', 'bestItemRarity', 'bestItemPrice', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'nickname',
+          'coins',
+          'casesOpened',
+          'lastBonusAt',
+          'bestItemTitle',
+          'bestItemRarity',
+          'bestItemPrice',
+          'collectedItemIds',
+          'activeFrame',
+          'createdAt',
+          'updatedAt'
+        ])
         && data.uid is string
         && data.uid == playerId
         && data.uid == request.auth.uid
@@ -54,6 +85,8 @@ service cloud.firestore {
         && (!data.keys().hasAny(['bestItemTitle']) || (data.bestItemTitle is string && data.bestItemTitle.size() <= 80))
         && (!data.keys().hasAny(['bestItemRarity']) || isValidRarity(data.bestItemRarity))
         && (!data.keys().hasAny(['bestItemPrice']) || (data.bestItemPrice is number && data.bestItemPrice >= 0 && data.bestItemPrice <= 100000000))
+        && (!data.keys().hasAny(['collectedItemIds']) || isValidCollectedList(data.collectedItemIds))
+        && (!data.keys().hasAny(['activeFrame']) || isValidFrame(data.activeFrame))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -86,7 +119,17 @@ service cloud.firestore {
 
     function isValidLeaderboardEntry(data, playerId) {
       return data.keys().hasAll(['uid', 'nickname', 'coins', 'casesOpened', 'updatedAt'])
-        && data.keys().hasOnly(['uid', 'nickname', 'coins', 'casesOpened', 'bestItemTitle', 'bestItemRarity', 'bestItemPrice', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'nickname',
+          'coins',
+          'casesOpened',
+          'bestItemTitle',
+          'bestItemRarity',
+          'bestItemPrice',
+          'activeFrame',
+          'updatedAt'
+        ])
         && data.uid is string
         && data.uid == playerId
         && data.uid == request.auth.uid
@@ -103,6 +146,7 @@ service cloud.firestore {
         && (!data.keys().hasAny(['bestItemTitle']) || (data.bestItemTitle is string && data.bestItemTitle.size() <= 80))
         && (!data.keys().hasAny(['bestItemRarity']) || isValidRarity(data.bestItemRarity))
         && (!data.keys().hasAny(['bestItemPrice']) || (data.bestItemPrice is number && data.bestItemPrice >= 0 && data.bestItemPrice <= 100000000))
+        && (!data.keys().hasAny(['activeFrame']) || isValidFrame(data.activeFrame))
         && data.updatedAt is timestamp;
     }
 
@@ -124,7 +168,18 @@ service cloud.firestore {
         && incoming().uid == existing().uid
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'coins', 'casesOpened', 'lastBonusAt', 'bestItemTitle', 'bestItemRarity', 'bestItemPrice', 'updatedAt']);
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nickname',
+          'coins',
+          'casesOpened',
+          'lastBonusAt',
+          'bestItemTitle',
+          'bestItemRarity',
+          'bestItemPrice',
+          'collectedItemIds',
+          'activeFrame',
+          'updatedAt'
+        ]);
       allow delete: if false;
 
       match /items/{itemDocId} {
@@ -156,7 +211,16 @@ service cloud.firestore {
         && isValidLeaderboardEntry(incoming(), playerId)
         && incoming().uid == existing().uid
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'coins', 'casesOpened', 'bestItemTitle', 'bestItemRarity', 'bestItemPrice', 'updatedAt']);
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nickname',
+          'coins',
+          'casesOpened',
+          'bestItemTitle',
+          'bestItemRarity',
+          'bestItemPrice',
+          'activeFrame',
+          'updatedAt'
+        ]);
       allow delete: if false;
     }
   }

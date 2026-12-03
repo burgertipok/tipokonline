@@ -89,7 +89,7 @@ export const CASES: CaseDefinition[] = [
         image: 'assets/aistudio/photo_13_2026-12-03_19-50-54_fd2cfeb8.jpg',
         rarity: 'обычный',
         price: 45,
-        chance: 40,
+        chance: 43,
       },
       {
         id: 'dns-leg',
@@ -97,7 +97,7 @@ export const CASES: CaseDefinition[] = [
         image: 'assets/aistudio/photo_38_2026-12-03_19-50-54_194b6d53.jpg',
         rarity: 'необычный',
         price: 85,
-        chance: 25,
+        chance: 26,
       },
       {
         id: 'dns-watermelon',
@@ -105,7 +105,7 @@ export const CASES: CaseDefinition[] = [
         image: 'assets/aistudio/photo_12_2026-12-03_19-50-54_1e1a2c64.jpg',
         rarity: 'крутой',
         price: 145,
-        chance: 15,
+        chance: 16,
       },
       {
         id: 'dns-choco-ice',
@@ -120,16 +120,16 @@ export const CASES: CaseDefinition[] = [
         title: 'Пломбир в белой глазури',
         image: 'assets/aistudio/photo_23_2026-12-03_19-50-54_02d484bd.jpg',
         rarity: 'хайлайт из яиц',
-        price: 410,
-        chance: 7,
+        price: 450,
+        chance: 4,
       },
       {
         id: 'dns-lopsnushap',
         title: 'Витрина lopsnushap DNS',
         image: 'assets/aistudio/photo_33_2026-12-03_19-50-54_92c56e1a.jpg',
         rarity: 'TRUE TIP',
-        price: 950,
-        chance: 3,
+        price: 1150,
+        chance: 1,
       },
     ],
   },
@@ -148,7 +148,7 @@ export const CASES: CaseDefinition[] = [
         image: 'assets/aistudio/photo_28_2026-12-03_19-50-54_f3aad84f.jpg',
         rarity: 'обычный',
         price: 110,
-        chance: 40,
+        chance: 43,
       },
       {
         id: 'zoo-cat',
@@ -156,7 +156,7 @@ export const CASES: CaseDefinition[] = [
         image: 'assets/aistudio/photo_27_2026-12-03_19-50-54_5a6060fc.jpg',
         rarity: 'необычный',
         price: 210,
-        chance: 25,
+        chance: 26,
       },
       {
         id: 'zoo-beach-bro',
@@ -164,7 +164,7 @@ export const CASES: CaseDefinition[] = [
         image: 'assets/aistudio/photo_11_2026-12-03_19-50-54_2cf275cd.jpg',
         rarity: 'крутой',
         price: 360,
-        chance: 15,
+        chance: 16,
       },
       {
         id: 'zoo-hawaii',
@@ -179,16 +179,16 @@ export const CASES: CaseDefinition[] = [
         title: 'Качок с арбузом',
         image: 'assets/aistudio/photo_25_2026-12-03_19-50-54_e15d9fd4.jpg',
         rarity: 'хайлайт из яиц',
-        price: 980,
-        chance: 7,
+        price: 1080,
+        chance: 4,
       },
       {
         id: 'zoo-censored',
         title: 'Секретный агент',
         image: 'assets/aistudio/photo_15_2026-12-03_19-50-54_a8e8bcfb.jpg',
         rarity: 'TRUE TIP',
-        price: 2200,
-        chance: 3,
+        price: 2600,
+        chance: 1,
       },
     ],
   },
@@ -207,7 +207,7 @@ export const CASES: CaseDefinition[] = [
         image: 'assets/aistudio/photo_16_2026-12-03_19-50-54_eb4b3c4a.jpg',
         rarity: 'обычный',
         price: 225,
-        chance: 40,
+        chance: 43,
       },
       {
         id: 'country-mountains',
@@ -215,7 +215,7 @@ export const CASES: CaseDefinition[] = [
         image: 'assets/aistudio/photo_2_2026-12-03_19-50-54_198e0766.jpg',
         rarity: 'необычный',
         price: 430,
-        chance: 25,
+        chance: 26,
       },
       {
         id: 'country-paris',
@@ -223,7 +223,7 @@ export const CASES: CaseDefinition[] = [
         image: 'assets/aistudio/photo_2026-12-03_19-49-59_f82618f6.jpg',
         rarity: 'крутой',
         price: 740,
-        chance: 15,
+        chance: 16,
       },
       {
         id: 'country-astana-box',
@@ -238,16 +238,16 @@ export const CASES: CaseDefinition[] = [
         title: 'Чемпион Казахстана 5★',
         image: 'assets/aistudio/photo_32_2026-12-03_19-50-54_72d9e3bb.jpg',
         rarity: 'хайлайт из яиц',
-        price: 1950,
-        chance: 7,
+        price: 2150,
+        chance: 4,
       },
       {
         id: 'country-mamba',
         title: 'МАМБА: Воин Монголии',
         image: 'assets/aistudio/photo_17_2026-12-03_19-50-54_0a226d20.jpg',
         rarity: 'TRUE TIP',
-        price: 4500,
-        chance: 3,
+        price: 5200,
+        chance: 1,
       },
     ],
   },
@@ -266,7 +266,7 @@ export const CASES: CaseDefinition[] = [
         image: 'assets/aistudio/photo_37_2026-12-03_19-50-54_395896cf.jpg',
         rarity: 'обычный',
         price: 450,
-        chance: 40,
+        chance: 43,
       },
       {
         id: 'mc-teddy',
@@ -274,7 +274,7 @@ export const CASES: CaseDefinition[] = [
         image: 'assets/aistudio/photo_24_2026-12-03_19-50-54_df91df60.jpg',
         rarity: 'необычный',
         price: 860,
-        chance: 25,
+        chance: 26,
       },
       {
         id: 'mc-dns-market',
@@ -282,7 +282,7 @@ export const CASES: CaseDefinition[] = [
         image: 'assets/aistudio/photo_36_2026-12-03_19-50-54_482ffcb8.jpg',
         rarity: 'крутой',
         price: 1480,
-        chance: 15,
+        chance: 16,
       },
       {
         id: 'mc-kz',
@@ -297,16 +297,16 @@ export const CASES: CaseDefinition[] = [
         title: 'Мороженое своего бренда',
         image: 'assets/aistudio/photo_9_2026-12-03_19-50-54_a89add2a.jpg',
         rarity: 'хайлайт из яиц',
-        price: 3900,
-        chance: 7,
+        price: 4300,
+        chance: 4,
       },
       {
         id: 'mc-mrbeast',
         title: 'Коллаба с MrBeast',
         image: 'assets/aistudio/photo_2026-12-03_19-49-24_5f7390af.jpg',
         rarity: 'TRUE TIP',
-        price: 9200,
-        chance: 3,
+        price: 10800,
+        chance: 1,
       },
     ],
   },
@@ -325,7 +325,7 @@ export const CASES: CaseDefinition[] = [
         image: 'assets/aistudio/photo_7_2026-12-03_19-50-54_58a99e82.jpg',
         rarity: 'обычный',
         price: 1100,
-        chance: 25,
+        chance: 27,
       },
       {
         id: 'lux-choice',
@@ -333,7 +333,7 @@ export const CASES: CaseDefinition[] = [
         image: 'assets/aistudio/photo_29_2026-12-03_19-50-54_5c4b07d0.jpg',
         rarity: 'обычный',
         price: 1250,
-        chance: 15,
+        chance: 16,
       },
       {
         id: 'lux-bmw',
@@ -341,7 +341,7 @@ export const CASES: CaseDefinition[] = [
         image: 'assets/aistudio/photo_8_2026-12-03_19-50-54_dfe9fbfd.jpg',
         rarity: 'необычный',
         price: 2150,
-        chance: 25,
+        chance: 26,
       },
       {
         id: 'lux-100rub',
@@ -349,7 +349,7 @@ export const CASES: CaseDefinition[] = [
         image: 'assets/aistudio/photo_4_2026-12-03_19-50-54_837847bc.jpg',
         rarity: 'крутой',
         price: 3650,
-        chance: 15,
+        chance: 16,
       },
       {
         id: 'lux-100usd',
@@ -364,16 +364,16 @@ export const CASES: CaseDefinition[] = [
         title: '500 Евро Clagmayers Team',
         image: 'assets/aistudio/photo_5_2026-12-03_19-50-54_890b9040.jpg',
         rarity: 'хайлайт из яиц',
-        price: 9800,
-        chance: 7,
+        price: 11000,
+        chance: 4,
       },
       {
         id: 'lux-kemerovo',
         title: 'Кемеровский Хит (TRUE TIP)',
         image: 'assets/aistudio/photo_20_2026-12-03_19-50-54_58906667.jpg',
         rarity: 'TRUE TIP',
-        price: 24000,
-        chance: 3,
+        price: 28000,
+        chance: 1,
       },
     ],
   },
@@ -382,6 +382,8 @@ export const CASES: CaseDefinition[] = [
 export const ALL_ITEMS: CaseItem[] = CASES.flatMap((c) => c.items).sort(
   (a, b) => a.price - b.price
 );
+
+export const TOTAL_UNIQUE_ITEMS = ALL_ITEMS.length;
 
 export function rollCaseItem(caseDef: CaseDefinition): CaseItem {
   const totalWeight = caseDef.items.reduce((sum, item) => sum + item.chance, 0);

@@ -51,6 +51,25 @@ export interface OwnedItem {
   createdAtMs: number;
 }
 
+export type NicknameFrameId =
+  | 'none'
+  | 'frame-dns-orange'
+  | 'frame-zoo-emerald'
+  | 'frame-countries-cobalt'
+  | 'frame-mc-diamond'
+  | 'frame-elite-gold'
+  | 'frame-true-rainbow';
+
+export interface NicknameFrameDef {
+  id: NicknameFrameId;
+  name: string;
+  description: string;
+  requiredCaseId: string | 'all';
+  badgeLabel: string;
+  boxClass: string;
+  textClass: string;
+}
+
 export interface PlayerProfile {
   uid: string;
   nickname: string;
@@ -60,6 +79,8 @@ export interface PlayerProfile {
   bestItemTitle?: string;
   bestItemRarity?: Rarity;
   bestItemPrice?: number;
+  collectedItemIds: string[];
+  activeFrame: NicknameFrameId;
 }
 
 export interface LeaderboardPlayer {
@@ -70,6 +91,7 @@ export interface LeaderboardPlayer {
   bestItemTitle?: string;
   bestItemRarity?: Rarity;
   bestItemPrice?: number;
+  activeFrame?: NicknameFrameId;
   updatedAtMs: number;
 }
 
@@ -78,4 +100,5 @@ export type ActiveTab =
   | 'upgrade'
   | 'rush'
   | 'contract'
+  | 'index'
   | 'leaderboard';

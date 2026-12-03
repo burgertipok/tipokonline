@@ -5,6 +5,7 @@ import { OwnedItem } from '../types/game';
 import { useGame } from '../context/GameContext';
 import { ItemCard } from './ItemCard';
 import { soundEngine } from '../audio/soundEngine';
+import { triggerEffect, triggerRarityEffect } from './CelebrationEffects';
 
 export const ContractView: React.FC = () => {
   const { inventory, runContract, sellInventoryItem } = useGame();
@@ -48,6 +49,7 @@ export const ContractView: React.FC = () => {
     setCraftedItem(null);
     setIsForging(true);
     soundEngine.playClick();
+    triggerEffect('sparks', 1.2);
 
     const res = await runContract(selectedItems);
     if (!res.ok || !res.crafted) {
@@ -62,6 +64,7 @@ export const ContractView: React.FC = () => {
       setSelectedIds([]);
       setCraftedItem(resultItem);
       soundEngine.playDropSound(resultItem.rarity);
+      triggerRarityEffect(resultItem.rarity);
     }, 1300);
   };
 
@@ -77,7 +80,7 @@ export const ContractView: React.FC = () => {
       </div>
 
       {/* Contract Table */}
-      <div className="bg-gradient-to-br from-[#0D172E] to-[#070C17] border border-blue-500/20 rounded-xl p-6 space-y-6">
+      <div className="neon-panel-strong rounded-xl p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="text-sm font-semibold text-white">
@@ -131,7 +134,7 @@ export const ContractView: React.FC = () => {
 
         {/* Crafted Result Banner */}
         {craftedItem && (
-          <div className="bg-gradient-to-r from-[#0F1B38] to-[#0A1328] border border-blue-400/35 rounded-xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="neon-panel rounded-xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="w-24 shrink-0">
                 <ItemCard
@@ -236,7 +239,7 @@ export const ContractView: React.FC = () => {
       </div>
 
       {/* Inventory Selection */}
-      <div className="bg-gradient-to-br from-[#0D172E] to-[#070C17] border border-blue-500/20 rounded-xl p-5 space-y-4">
+      <div className="neon-panel rounded-xl p-5 space-y-4">
         <h2 className="font-display text-lg font-bold text-white">
           Выберите предметы из инвентаря ({inventory.length})
         </h2>

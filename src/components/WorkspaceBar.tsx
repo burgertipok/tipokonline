@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Backpack, Coins, Gift, Volume2, VolumeX } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { soundEngine } from '../audio/soundEngine';
+import { TOTAL_UNIQUE_ITEMS } from '../data/cases';
 
 interface WorkspaceBarProps {
   onOpenInventory: () => void;
@@ -47,10 +48,10 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
   };
 
   return (
-    <div className="bg-gradient-to-r from-[#070D1C]/90 via-[#0B1630]/90 to-[#070D1C]/90 border-b border-blue-500/15">
+    <div className="bg-gradient-to-r from-[#060C1B]/95 via-[#0B1733]/95 to-[#060C1B]/95 border-b border-blue-400/20">
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3 sm:gap-5">
-          <div className="flex items-center gap-2 text-sm">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+          <div className="neon-subpanel flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm">
             <Coins className="w-4 h-4 text-amber-400 shrink-0" />
             <span className="text-slate-400">Баланс:</span>
             <span className="font-mono-num font-bold text-white text-base">
@@ -58,21 +59,17 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
             </span>
           </div>
 
-          <span className="text-blue-500/40" aria-hidden="true">
-            ·
-          </span>
-
           <button
             type="button"
             onClick={() => {
               soundEngine.playClick();
               onOpenInventory();
             }}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0E1A33] hover:bg-[#142547] text-sm font-medium text-slate-200 border border-blue-400/20 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="neon-subpanel flex items-center gap-2 px-3 py-1.5 rounded-lg hover:border-cyan-400/50 text-sm font-medium text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Backpack className="w-4 h-4 text-blue-400 shrink-0" />
+            <Backpack className="w-4 h-4 text-cyan-400 shrink-0" />
             <span>Инвентарь</span>
-            <span className="font-mono-num text-blue-300 font-semibold">
+            <span className="font-mono-num text-cyan-300 font-semibold">
               {inventory.length}
             </span>
           </button>
@@ -80,9 +77,9 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
           <button
             type="button"
             onClick={handleClaimBonus}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-400/30 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-cyan-200 border border-cyan-400/40 shadow-[0_0_16px_-6px_rgba(34,211,238,0.55)] text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <Gift className="w-4 h-4 shrink-0" />
+            <Gift className="w-4 h-4 shrink-0 text-cyan-300" />
             <span>Бонус +200</span>
           </button>
 
@@ -98,17 +95,26 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
             <button
               type="button"
               onClick={onOpenAccount}
-              className="text-xs text-blue-300 hover:text-blue-200 underline underline-offset-4 cursor-pointer whitespace-nowrap"
+              className="text-xs text-cyan-300 hover:text-cyan-200 underline underline-offset-4 cursor-pointer whitespace-nowrap"
             >
               Гостевой режим · Войдите для сохранения и лидерборда
             </button>
           ) : (
-            <span className="text-xs text-slate-400 whitespace-nowrap">
-              Открыто кейсов:{' '}
-              <strong className="font-mono-num text-slate-200">
-                {profile.casesOpened}
-              </strong>
-            </span>
+            <div className="hidden sm:flex items-center gap-3 text-xs text-slate-400 whitespace-nowrap">
+              <span>
+                Кейсов:{' '}
+                <strong className="font-mono-num text-slate-200">
+                  {profile.casesOpened}
+                </strong>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                Индекс:{' '}
+                <strong className="font-mono-num text-cyan-300">
+                  {profile.collectedItemIds.length}/{TOTAL_UNIQUE_ITEMS}
+                </strong>
+              </span>
+            </div>
           )}
 
           <div className="flex items-center gap-2 pl-3 border-l border-blue-500/20">
@@ -117,10 +123,10 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
               onClick={handleToggleMusic}
               title={musicOn ? 'Выключить музыку' : 'Включить спокойную музыку'}
               aria-label={musicOn ? 'Выключить музыку' : 'Включить музыку'}
-              className="p-1.5 rounded-md bg-[#0E1A33] hover:bg-[#142547] text-slate-300 transition-colors cursor-pointer"
+              className="p-1.5 rounded-md bg-[#0E1A33] hover:bg-[#142547] border border-blue-500/25 text-slate-300 transition-colors cursor-pointer"
             >
               {musicOn ? (
-                <Volume2 className="w-4 h-4 text-blue-400" />
+                <Volume2 className="w-4 h-4 text-cyan-400" />
               ) : (
                 <VolumeX className="w-4 h-4 text-slate-500" />
               )}
@@ -133,7 +139,7 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
               value={volume}
               onChange={handleVolumeChange}
               aria-label="Громкость музыки"
-              className="w-16 sm:w-20 accent-blue-500 cursor-pointer"
+              className="w-16 sm:w-20 accent-cyan-400 cursor-pointer"
             />
           </div>
         </div>

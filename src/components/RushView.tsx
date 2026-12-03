@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Flame, TrendingUp } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { soundEngine } from '../audio/soundEngine';
+import { triggerEffect } from './CelebrationEffects';
 
 interface RushRoundRecord {
   id: number;
@@ -44,6 +45,7 @@ export const RushView: React.FC = () => {
     }
 
     soundEngine.playClick();
+    triggerEffect('sparks', 0.8);
     setIsRunning(true);
     setRushState('running');
     setLiveMult(1.0);
@@ -67,6 +69,7 @@ export const RushView: React.FC = () => {
         if (res.won) {
           setRushState('won');
           soundEngine.playWin();
+          triggerEffect(targetMult >= 3 ? 'fireworks' : 'confetti', targetMult >= 5 ? 1.3 : 1);
           setLastOutcomeMsg(
             `Успех! Достигнут ${targetMult.toFixed(2)}x — выигрыш ${res.payout.toLocaleString('ru-RU')} 🪙`
           );
@@ -107,7 +110,7 @@ export const RushView: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-5 bg-gradient-to-br from-[#0D172E] to-[#070C17] border border-blue-500/20 rounded-xl p-6 space-y-5 flex flex-col justify-between">
+        <div className="lg:col-span-5 neon-panel rounded-xl p-6 space-y-5 flex flex-col justify-between">
           <div className="space-y-5">
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-slate-400">
@@ -214,10 +217,10 @@ export const RushView: React.FC = () => {
           </button>
         </div>
 
-        <div className="lg:col-span-7 bg-gradient-to-br from-[#0D172E] to-[#070C17] border border-blue-500/20 rounded-xl p-6 flex flex-col justify-between space-y-6">
+        <div className="lg:col-span-7 neon-panel-strong rounded-xl p-6 flex flex-col justify-between space-y-6">
           <div className="flex items-center justify-between text-xs text-slate-400">
             <span className="inline-flex items-center gap-1.5">
-              <TrendingUp className="w-4 h-4 text-blue-400" />
+              <TrendingUp className="w-4 h-4 text-cyan-400" />
               <span>График коэффициента</span>
             </span>
             <span className="font-mono-num">
@@ -225,7 +228,7 @@ export const RushView: React.FC = () => {
             </span>
           </div>
 
-          <div className="bg-[#050812] border border-blue-500/15 rounded-xl py-12 px-6 flex flex-col items-center justify-center space-y-6">
+          <div className="neon-subpanel rounded-xl py-12 px-6 flex flex-col items-center justify-center space-y-6">
             <div
               className={`font-mono-num text-6xl sm:text-7xl font-extrabold tracking-tight transition-colors ${
                 rushState === 'won'
