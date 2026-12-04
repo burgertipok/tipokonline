@@ -275,8 +275,14 @@ interface GameContextValue {
   spendCoinsForCase: (
     caseDef: CaseDefinition
   ) => { ok: boolean; winner?: CaseItem; error?: string };
+  spendCoinsForCases: (
+    caseDef: CaseDefinition,
+    count: number
+  ) => { ok: boolean; winners?: CaseItem[]; error?: string };
   keepCaseDrop: (item: CaseItem, source?: ItemSource) => OwnedItem;
+  keepMultipleCaseDrops: (items: CaseItem[], source?: ItemSource) => OwnedItem[];
   sellInventoryItem: (ownedId: string) => void;
+  sellInventoryItems: (ownedIds: string[]) => number;
   sellAllInventory: () => number;
   runUpgrade: (
     sourceItem: OwnedItem,
@@ -546,16 +552,27 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return { ok: true };
   }, []);
 
-  const spendCoinsForCase = useCallback(
-    (caseDef: CaseDefinition): { ok: boolean; winner?: CaseItem; error?: string } => {
+  const spendCoinsForCases = useCallback(
+    (
+      caseDef: CaseDefinition,
+      count: number
+    ): { ok: boolean; winners?: CaseItem[]; error?: string } => {
+      const safeCount = Math.max(1, Math.min(10, Math.round(count)));
+      const totalCost = caseDef.price * safeCount;
       const cur = stateRef.current;
-      if (cur.profile.coins < caseDef.price) {
-        return { ok: false, error: 'Недостаточно монет для открытия этого кейса' };
+      if (cur.profile.coins < totalCost) {
+        return {
+          ok: false,
+          error:
+            safeCount > 1
+              ? `Недостаточно монет для открытия ${safeCount} кейсов (нужно ${totalCost.toLocaleString('ru-RU')} 🪙)`
+              : 'Недостаточно монет для открытия этого кейса',
+        };
       }
 
-      const winner = rollCaseItem(caseDef);
+      const winners = Array.from({ length: safeCount }, () => rollCaseItem(caseDef));
       setState((prev) => {
-        const nextCoins = Math.max(0, prev.profile.coins - caseDef.price);
+        const nextCoins = Math.max(0, prev.profile.coins - totalCost);
         const openedSet = new Set(prev.stats.openedCaseIds);
         openedSet.add(caseDef.id);
         return {
@@ -563,7 +580,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
           profile: {
             ...prev.profile,
             coins: nextCoins,
-            casesOpened: prev.profile.casesOpened + 1,
+            casesOpened: prev.profile.casesOpened + safeCount,
           },
           stats: {
             ...prev.stats,
@@ -572,32 +589,54 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         };
       });
 
-      return { ok: true, winner };
+      return { ok: true, winners };
     },
     []
   );
 
-  const keepCaseDrop = useCallback(
-    (item: CaseItem, source: ItemSource = 'case'): OwnedItem => {
-      const newOwned: OwnedItem = {
-        id: makeDocId('itm'),
+  const spendCoinsForCase = useCallback(
+    (caseDef: CaseDefinition): { ok: boolean; winner?: CaseItem; error?: string } => {
+      const res = spendCoinsForCases(caseDef, 1);
+      return {
+        ok: res.ok,
+        winner: res.winners?.[0],
+        error: res.error,
+      };
+    },
+    [spendCoinsForCases]
+  );
+
+  const keepMultipleCaseDrops = useCallback(
+    (items: CaseItem[], source: ItemSource = 'case'): OwnedItem[] => {
+      if (items.length === 0) return [];
+      const now = Date.now();
+      const created: OwnedItem[] = items.map((item, idx) => ({
+        id: makeDocId(`itm${idx}`),
         itemId: item.id,
         title: item.title,
         image: item.image,
         rarity: item.rarity,
         price: item.price,
         source,
-        createdAtMs: Date.now(),
-      };
+        createdAtMs: now + idx,
+      }));
 
       setState((prev) => {
-        const prevBest: BestDropInfo = {
+        let nextBest: BestDropInfo = {
           title: prev.profile.bestItemTitle,
           rarity: prev.profile.bestItemRarity,
           price: prev.profile.bestItemPrice,
         };
-        const nextBest = pickBetterDrop(prevBest, item);
-        const nextCollected = mergeCollectedIds(prev.profile.collectedItemIds, [item.id]);
+        let nextStats = prev.stats;
+        for (const item of items) {
+          nextBest = pickBetterDrop(nextBest, item);
+          nextStats = recordDropInStats(nextStats, item.rarity);
+        }
+
+        const nextCollected = mergeCollectedIds(
+          prev.profile.collectedItemIds,
+          items.map((i) => i.id)
+        );
         const nextFrame = checkCategoryFrameUnlock(
           prev.profile.collectedItemIds,
           nextCollected,
@@ -606,7 +645,7 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         return {
           ...prev,
-          inventory: [newOwned, ...prev.inventory],
+          inventory: [...created.slice().reverse(), ...prev.inventory],
           profile: {
             ...prev.profile,
             bestItemTitle: nextBest.title,
@@ -615,23 +654,35 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
             collectedItemIds: nextCollected,
             activeFrame: nextFrame,
           },
-          stats: recordDropInStats(prev.stats, item.rarity),
+          stats: nextStats,
         };
       });
 
-      return newOwned;
+      return created;
     },
     [checkCategoryFrameUnlock]
   );
 
-  const sellInventoryItem = useCallback((ownedId: string) => {
+  const keepCaseDrop = useCallback(
+    (item: CaseItem, source: ItemSource = 'case'): OwnedItem => {
+      return keepMultipleCaseDrops([item], source)[0];
+    },
+    [keepMultipleCaseDrops]
+  );
+
+  const sellInventoryItems = useCallback((ownedIds: string[]): number => {
+    if (ownedIds.length === 0) return 0;
+    const idSet = new Set(ownedIds);
+    let earned = 0;
+
     setState((prev) => {
-      const target = prev.inventory.find((i) => i.id === ownedId);
-      if (!target) return prev;
-      const nextCoins = prev.profile.coins + target.price;
+      const toSell = prev.inventory.filter((i) => idSet.has(i.id));
+      if (toSell.length === 0) return prev;
+      earned = toSell.reduce((sum, i) => sum + i.price, 0);
+      const nextCoins = prev.profile.coins + earned;
       return {
         ...prev,
-        inventory: prev.inventory.filter((i) => i.id !== ownedId),
+        inventory: prev.inventory.filter((i) => !idSet.has(i.id)),
         profile: {
           ...prev.profile,
           coins: nextCoins,
@@ -639,11 +690,20 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
         },
         stats: {
           ...prev.stats,
-          itemsSold: prev.stats.itemsSold + 1,
+          itemsSold: prev.stats.itemsSold + toSell.length,
         },
       };
     });
+
+    return earned;
   }, []);
+
+  const sellInventoryItem = useCallback(
+    (ownedId: string) => {
+      sellInventoryItems([ownedId]);
+    },
+    [sellInventoryItems]
+  );
 
   const sellAllInventory = useCallback((): number => {
     const cur = stateRef.current;
@@ -998,8 +1058,11 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       equipAvatarFrame,
       claimBonus,
       spendCoinsForCase,
+      spendCoinsForCases,
       keepCaseDrop,
+      keepMultipleCaseDrops,
       sellInventoryItem,
+      sellInventoryItems,
       sellAllInventory,
       runUpgrade,
       runRushSettle,
@@ -1026,8 +1089,11 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
       equipAvatarFrame,
       claimBonus,
       spendCoinsForCase,
+      spendCoinsForCases,
       keepCaseDrop,
+      keepMultipleCaseDrops,
       sellInventoryItem,
+      sellInventoryItems,
       sellAllInventory,
       runUpgrade,
       runRushSettle,
