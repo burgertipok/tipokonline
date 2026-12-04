@@ -3,6 +3,7 @@ import { ActiveTab } from '../types/game';
 import { useGame } from '../context/GameContext';
 import { soundEngine } from '../audio/soundEngine';
 import { getFrameDef } from '../data/frames';
+import { AvatarBadge } from './AvatarBadge';
 
 interface HeaderProps {
   activeTab: ActiveTab;
@@ -16,7 +17,7 @@ const NAV_ITEMS: { id: ActiveTab; label: string }[] = [
   { id: 'rush', label: 'Раш' },
   { id: 'contract', label: 'Контракт' },
   { id: 'index', label: 'Индекс' },
-  { id: 'leaderboard', label: 'Лидерборд' },
+  { id: 'profile', label: 'Профиль' },
 ];
 
 export const Header: React.FC<HeaderProps> = ({
@@ -24,8 +25,8 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectTab,
   onOpenAccount,
 }) => {
-  const { profile, isGuest } = useGame();
-  const activeFrame = !isGuest ? getFrameDef(profile.activeFrame) : null;
+  const { profile } = useGame();
+  const activeFrame = getFrameDef(profile.activeFrame);
 
   return (
     <header className="sticky top-0 z-30 bg-gradient-to-r from-[#040711]/95 via-[#08132c]/95 to-[#050a18]/95 backdrop-blur-md border-b border-cyan-400/25 neon-header-glow">
@@ -77,14 +78,24 @@ export const Header: React.FC<HeaderProps> = ({
               soundEngine.playClick();
               onOpenAccount();
             }}
-            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-white ${
+            className={`inline-flex items-center gap-2 pl-1.5 pr-3.5 py-1 rounded-xl text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-white ${
               activeFrame
                 ? `${activeFrame.boxClass}`
-                : 'bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-cyan-500 text-white shadow-[0_0_18px_-4px_rgba(59,130,246,0.6)]'
+                : 'bg-[#0b1630] hover:bg-[#112247] border border-cyan-400/35 text-white shadow-[0_0_18px_-6px_rgba(59,130,246,0.6)]'
             }`}
           >
-            <span className={activeFrame ? activeFrame.textClass : ''}>
-              {isGuest ? 'Войти в аккаунт' : profile.nickname}
+            <AvatarBadge
+              nickname={profile.nickname}
+              avatarDataUrl={profile.avatarDataUrl}
+              avatarFrameId={profile.activeAvatarFrame}
+              size="xs"
+            />
+            <span
+              className={`max-w-[110px] truncate ${
+                activeFrame ? activeFrame.textClass : ''
+              }`}
+            >
+              {profile.nickname}
             </span>
           </button>
         </div>

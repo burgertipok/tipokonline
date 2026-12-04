@@ -1,46 +1,81 @@
-import React, { useEffect, useState } from 'react';
-import { Award, Check, LogIn, LogOut, Smartphone, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Award, Camera, Check, Trash2, UserCheck, X } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { NICKNAME_FRAMES } from '../data/frames';
 import { TOTAL_UNIQUE_ITEMS } from '../data/cases';
 import { NicknameBadge } from './NicknameBadge';
+import { AvatarBadge } from './AvatarBadge';
+import { compressAvatarFile } from '../utils/avatarImage';
 import { soundEngine } from '../audio/soundEngine';
 
 interface AccountModalProps {
   isOpen: boolean;
+  isOnboarding?: boolean;
   onClose: () => void;
 }
 
-export const AccountModal: React.FC<AccountModalProps> = ({ isOpen, onClose }) => {
+export const AccountModal: React.FC<AccountModalProps> = ({
+  isOpen,
+  isOnboarding = false,
+  onClose,
+}) => {
   const {
-    user,
     profile,
     inventory,
     unlockedFrames,
-    isGuest,
-    authError,
-    signInWithGoogle,
-    signOutAccount,
+    completeOnboarding,
     updateNickname,
+    updateAvatar,
     equipFrame,
-    clearAuthError,
   } = useGame();
 
-  const [nicknameInput, setNicknameInput] = useState(profile.nickname);
+  const [nicknameInput, setNicknameInput] = useState(
+    isOnboarding ? '' : profile.nickname
+  );
+  const [draftAvatar, setDraftAvatar] = useState<string | null>(profile.avatarDataUrl);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    setNicknameInput(profile.nickname);
-  }, [profile.nickname, isOpen]);
+    setNicknameInput(isOnboarding ? '' : profile.nickname);
+    setDraftAvatar(profile.avatarDataUrl);
+    setAvatarError(null);
+  }, [profile.nickname, profile.avatarDataUrl, isOpen, isOnboarding]);
 
   if (!isOpen) return null;
 
-  const handleSaveNickname = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (nicknameInput.trim().length < 2) return;
-    await updateNickname(nicknameInput);
+    soundEngine.playWin();
+    if (isOnboarding) {
+      completeOnboarding(nicknameInput, draftAvatar);
+      onClose();
+      return;
+    }
+    updateNickname(nicknameInput);
     setSavedNotice(true);
-    setTimeout(() => setSavedNotice(false), 2000);
+    setTimeout(() => setSavedNotice(false), 1800);
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setAvatarError(null);
+    try {
+      const dataUrl = await compressAvatarFile(file);
+      soundEngine.playClick();
+      if (isOnboarding) {
+        setDraftAvatar(dataUrl);
+      } else {
+        updateAvatar(dataUrl);
+      }
+    } catch (err) {
+      setAvatarError(err instanceof Error ? err.message : 'Не удалось загрузить фото');
+    }
   };
 
   const totalInventoryVal = inventory.reduce((s, i) => s + i.price, 0);
@@ -50,79 +85,143 @@ export const AccountModal: React.FC<AccountModalProps> = ({ isOpen, onClose }) =
       <div className="neon-panel-strong rounded-xl w-full max-w-md overflow-hidden max-h-[90vh] flex flex-col">
         <div className="px-6 py-4 border-b border-cyan-400/20 flex items-center justify-between">
           <h2 className="font-display text-lg font-bold text-white">
-            Онлайн-аккаунт ТИПЫ
+            {isOnboarding ? 'Добро пожаловать в ТИПЫ' : 'Оффлайн-профиль ТИПЫ'}
           </h2>
-          <button
-            type="button"
-            onClick={() => {
-              clearAuthError();
-              onClose();
-            }}
-            aria-label="Закрыть окно аккаунта"
-            className="p-1.5 rounded-lg bg-[#0E1A33] hover:bg-[#16284D] text-slate-300 cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          {!isOnboarding && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Закрыть окно профиля"
+              className="p-1.5 rounded-lg bg-[#0E1A33] hover:bg-[#16284D] text-slate-300 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         <div className="p-6 space-y-5 overflow-y-auto">
-          {isGuest ? (
-            <>
-              <div className="space-y-2">
-                <h3 className="text-base font-semibold text-white">
-                  Создайте облачный профиль
-                </h3>
-                <p className="text-sm text-slate-400 leading-relaxed">
-                  Войдите через Google, чтобы создать постоянный аккаунт на сайте. Вы сможете заходить в него с любого телефона или компьютера и участвовать в общем лидерборде.
-                </p>
-              </div>
+          {isOnboarding ? (
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <p className="text-sm text-slate-300 leading-relaxed">
+                Придумайте никнейм для игры. Сайт работает полностью оффлайн — весь ваш баланс, кейсы, достижения и коллекция сохраняются автоматически на этом устройстве.
+              </p>
 
-              <div className="neon-subpanel p-3.5 rounded-lg flex items-start gap-3 text-xs text-slate-300">
-                <Smartphone className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
-                <span>
-                  Текущие монеты ({profile.coins.toLocaleString('ru-RU')} 🪙), индекс ({profile.collectedItemIds.length}/{TOTAL_UNIQUE_ITEMS}) и предметы из гостевой сессии сохранятся при первом создании аккаунта.
-                </span>
-              </div>
-
-              {authError && (
-                <div className="p-3 rounded-lg bg-red-500/15 border border-red-500/30 text-xs text-red-300">
-                  {authError}
+              <div className="flex flex-col items-center gap-3">
+                <AvatarBadge
+                  nickname={nicknameInput || 'ТИП'}
+                  avatarDataUrl={draftAvatar}
+                  avatarFrameId={profile.activeAvatarFrame}
+                  size="xl"
+                />
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0E1A33] hover:bg-[#16284D] border border-blue-500/30 text-xs font-semibold text-cyan-200 cursor-pointer"
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                    <span>Выбрать аватар из галереи</span>
+                  </button>
+                  {draftAvatar && (
+                    <button
+                      type="button"
+                      onClick={() => setDraftAvatar(null)}
+                      aria-label="Удалить выбранный аватар"
+                      className="p-1.5 rounded-lg bg-[#0E1A33] hover:bg-red-500/20 text-slate-300 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
-              )}
+                {avatarError && <p className="text-xs text-red-400">{avatarError}</p>}
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="onboarding-nickname-input"
+                  className="block text-xs font-medium text-slate-300"
+                >
+                  Ваш никнейм (от 2 до 24 символов)
+                </label>
+                <input
+                  id="onboarding-nickname-input"
+                  type="text"
+                  minLength={2}
+                  maxLength={24}
+                  required
+                  autoFocus
+                  placeholder="Например: TrueTipok"
+                  value={nicknameInput}
+                  onChange={(e) => setNicknameInput(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#050812] border border-cyan-400/40 text-sm text-white focus:outline-none focus:border-cyan-300"
+                />
+              </div>
 
               <button
-                type="button"
-                onClick={signInWithGoogle}
-                className="w-full inline-flex items-center justify-center gap-2.5 py-3 px-4 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold text-sm transition-all cursor-pointer shadow-[0_0_20px_-5px_rgba(34,211,238,0.65)]"
+                type="submit"
+                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-bold text-sm transition-all cursor-pointer shadow-[0_0_20px_-5px_rgba(34,211,238,0.65)]"
               >
-                <LogIn className="w-4 h-4" />
-                <span>Войти через Google</span>
+                <UserCheck className="w-4 h-4" />
+                <span>Начать игру</span>
               </button>
-            </>
+            </form>
           ) : (
             <>
-              <div className="space-y-2">
-                <div className="text-xs text-slate-400">Статус синхронизации</div>
-                <div className="text-sm font-medium text-cyan-300">
-                  Аккаунт подключен к облаку · Доступен с любых устройств
-                </div>
-                {user?.email && (
-                  <div className="text-xs text-slate-500">{user.email}</div>
-                )}
-                <div className="pt-1">
+              <div className="flex items-center gap-4">
+                <AvatarBadge
+                  nickname={profile.nickname}
+                  avatarDataUrl={profile.avatarDataUrl}
+                  avatarFrameId={profile.activeAvatarFrame}
+                  size="lg"
+                />
+                <div className="space-y-1.5 min-w-0">
                   <NicknameBadge
                     nickname={profile.nickname}
                     frameId={profile.activeFrame}
                   />
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#0E1A33] hover:bg-[#16284D] border border-blue-500/30 text-[11px] font-semibold text-cyan-300 cursor-pointer"
+                    >
+                      <Camera className="w-3 h-3" />
+                      <span>Сменить фото</span>
+                    </button>
+                    {profile.avatarDataUrl && (
+                      <button
+                        type="button"
+                        onClick={() => updateAvatar(null)}
+                        className="px-2 py-1 rounded bg-[#0E1A33] hover:bg-red-500/20 text-[11px] text-slate-400 hover:text-red-300 cursor-pointer"
+                      >
+                        Удалить
+                      </button>
+                    )}
+                  </div>
+                  {avatarError && <p className="text-[11px] text-red-400">{avatarError}</p>}
                 </div>
               </div>
 
-              <form onSubmit={handleSaveNickname} className="space-y-2">
+              <form onSubmit={handleSubmit} className="space-y-2">
                 <label
                   htmlFor="nickname-input"
                   className="block text-xs font-medium text-slate-400"
                 >
-                  Отображаемый никнейм в лидерборде (2–24 символа)
+                  Никнейм (2–24 символа)
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -151,7 +250,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({ isOpen, onClose }) =
                 </div>
               </form>
 
-              {/* Frame Selector */}
+              {/* Category Nickname Frame Selector */}
               <div className="space-y-2 pt-2 border-t border-blue-500/20">
                 <div className="flex items-center justify-between text-xs">
                   <span className="inline-flex items-center gap-1.5 text-slate-300 font-medium">
@@ -222,18 +321,6 @@ export const AccountModal: React.FC<AccountModalProps> = ({ isOpen, onClose }) =
                   </div>
                 </div>
               </div>
-
-              <button
-                type="button"
-                onClick={async () => {
-                  await signOutAccount();
-                  onClose();
-                }}
-                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#0E1A33] hover:bg-red-500/20 hover:text-red-300 text-slate-300 border border-blue-500/25 text-sm font-medium transition-colors cursor-pointer"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Выйти из аккаунта</span>
-              </button>
             </>
           )}
         </div>

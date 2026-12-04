@@ -3,17 +3,18 @@ import { Backpack, Coins, Gift, Volume2, VolumeX } from 'lucide-react';
 import { useGame } from '../context/GameContext';
 import { soundEngine } from '../audio/soundEngine';
 import { TOTAL_UNIQUE_ITEMS } from '../data/cases';
+import { ACHIEVEMENTS } from '../data/achievements';
 
 interface WorkspaceBarProps {
   onOpenInventory: () => void;
-  onOpenAccount: () => void;
+  onOpenProfile: () => void;
 }
 
 export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
   onOpenInventory,
-  onOpenAccount,
+  onOpenProfile,
 }) => {
-  const { profile, inventory, isGuest, claimBonus } = useGame();
+  const { profile, inventory, unlockedAchievementIds, claimBonus } = useGame();
   const [musicOn, setMusicOn] = useState(() => soundEngine.getMusicEnabled());
   const [volume, setVolume] = useState(() => soundEngine.getVolume());
   const [bonusMessage, setBonusMessage] = useState<string | null>(null);
@@ -36,9 +37,9 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
     soundEngine.setVolume(v);
   };
 
-  const handleClaimBonus = async () => {
+  const handleClaimBonus = () => {
     soundEngine.playClick();
-    const res = await claimBonus();
+    const res = claimBonus();
     if (res.ok) {
       soundEngine.playWin();
       setBonusMessage('+200 монет начислено');
@@ -91,31 +92,35 @@ export const WorkspaceBar: React.FC<WorkspaceBarProps> = ({
         </div>
 
         <div className="flex items-center gap-4">
-          {isGuest ? (
-            <button
-              type="button"
-              onClick={onOpenAccount}
-              className="text-xs text-cyan-300 hover:text-cyan-200 underline underline-offset-4 cursor-pointer whitespace-nowrap"
-            >
-              Гостевой режим · Войдите для сохранения и лидерборда
-            </button>
-          ) : (
-            <div className="hidden sm:flex items-center gap-3 text-xs text-slate-400 whitespace-nowrap">
-              <span>
-                Кейсов:{' '}
-                <strong className="font-mono-num text-slate-200">
-                  {profile.casesOpened}
-                </strong>
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>
-                Индекс:{' '}
-                <strong className="font-mono-num text-cyan-300">
-                  {profile.collectedItemIds.length}/{TOTAL_UNIQUE_ITEMS}
-                </strong>
-              </span>
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              onOpenProfile();
+            }}
+            className="hidden sm:flex items-center gap-3 text-xs text-slate-400 hover:text-slate-200 transition-colors whitespace-nowrap cursor-pointer"
+          >
+            <span>
+              Кейсов:{' '}
+              <strong className="font-mono-num text-slate-200">
+                {profile.casesOpened}
+              </strong>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              Индекс:{' '}
+              <strong className="font-mono-num text-cyan-300">
+                {profile.collectedItemIds.length}/{TOTAL_UNIQUE_ITEMS}
+              </strong>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              Достижения:{' '}
+              <strong className="font-mono-num text-amber-300">
+                {unlockedAchievementIds.length}/{ACHIEVEMENTS.length}
+              </strong>
+            </span>
+          </button>
 
           <div className="flex items-center gap-2 pl-3 border-l border-blue-500/20">
             <button

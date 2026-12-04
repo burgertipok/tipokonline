@@ -6,6 +6,7 @@ import { useGame } from '../context/GameContext';
 import { soundEngine } from '../audio/soundEngine';
 import { ItemCard } from './ItemCard';
 import { NicknameBadge } from './NicknameBadge';
+import { AvatarBadge } from './AvatarBadge';
 import { CaseDefinition, NicknameFrameId } from '../types/game';
 
 export const IndexView: React.FC = () => {
@@ -43,9 +44,9 @@ export const IndexView: React.FC = () => {
     return categoryStats.filter((s) => s.category.id === selectedCategoryId);
   }, [categoryStats, selectedCategoryId]);
 
-  const handleEquip = async (frameId: NicknameFrameId) => {
+  const handleEquip = (frameId: NicknameFrameId) => {
     soundEngine.playClick();
-    await equipFrame(frameId);
+    equipFrame(frameId);
   };
 
   return (
@@ -56,12 +57,18 @@ export const IndexView: React.FC = () => {
             Индекс коллекции
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Отслеживайте открытых персонажей по всем кейсам. За полную сборку любой категории выдаётся неоновая рамка для никнейма в лидерборде.
+            Отслеживайте открытых персонажей по всем кейсам. За полную сборку любой категории выдаётся неоновая рамка для никнейма в профиле.
           </p>
         </div>
 
         <div className="flex items-center gap-3 text-xs sm:text-sm text-slate-300">
-          <span>Ваш вид в лидерборде:</span>
+          <span>Ваш профиль:</span>
+          <AvatarBadge
+            nickname={profile.nickname}
+            avatarDataUrl={profile.avatarDataUrl}
+            avatarFrameId={profile.activeAvatarFrame}
+            size="xs"
+          />
           <NicknameBadge
             nickname={profile.nickname}
             frameId={profile.activeFrame}
@@ -117,7 +124,7 @@ export const IndexView: React.FC = () => {
             <div className="flex items-center gap-2">
               <Award className="w-4 h-4 text-cyan-300" />
               <h2 className="font-display text-lg font-bold text-white">
-                Рамки никнейма в лидерборде ({unlockedFrames.length} / {NICKNAME_FRAMES.length})
+                Рамки никнейма ({unlockedFrames.length} / {NICKNAME_FRAMES.length})
               </h2>
             </div>
 
